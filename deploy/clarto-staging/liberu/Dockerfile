@@ -71,10 +71,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=assets --chown=www-data:www-data /var/www/html/public/build public/build
 
-# CLARTO identity (build context "brand" = deploy/clarto-staging/brand)
-COPY --from=brand --chown=www-data:www-data clarto-favicon.svg public/favicon.svg
-COPY --from=brand --chown=www-data:www-data icon-32.png public/favicon-32.png
-COPY --from=brand --chown=www-data:www-data clarto-logo-color.png clarto-logo-negativo.png clarto-simbolo.svg clarto-simbolo-negativo.svg icon-180.png icon-192.png icon-512.png public/brand/
+# CLARTO identity v2.0: logos, favicon, icons and manifest now ship in Liberu itself (public/, public/brand/,
+# App\Support\Brand); nothing is copied over them here any more.
 
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/liberu-entrypoint
 ENTRYPOINT ["liberu-entrypoint"]

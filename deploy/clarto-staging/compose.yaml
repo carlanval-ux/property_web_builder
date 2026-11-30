@@ -190,7 +190,6 @@ services:
       context: ./liberu
       additional_contexts:
         src: ./src/liberu
-        brand: ./brand
     image: clarto/liberu:${LIBERU_REF:?}
     restart: unless-stopped
     environment: *liberu-env
