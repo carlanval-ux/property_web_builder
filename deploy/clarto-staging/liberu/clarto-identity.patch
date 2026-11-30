@@ -33,19 +33,18 @@ index 143acb4c..85bff800 100644
      {
          return [Action::make('setup')->label(InstallationSetupWizard::isComplete() ? 'Installation settings' : 'Set up platform')
 diff --git a/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php b/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php
-index 65c24053..01d33e6d 100644
+index 65c24053..c9699c63 100644
 --- a/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php
 +++ b/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php
-@@ -12,7 +12,7 @@
+@@ -12,7 +12,6 @@ use Filament\Panel;
  use Filament\PanelProvider;
  use Filament\View\PanelsRenderHook;
  use Filament\Widgets\AccountWidget;
 -use Filament\Widgets\FilamentInfoWidget;
-+use Filament\Support\Colors\Color;
  use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
  use Illuminate\Cookie\Middleware\EncryptCookies;
  use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-@@ -42,11 +42,19 @@ public function panel(Panel $panel): Panel
+@@ -42,11 +41,17 @@ class AdminPanelProvider extends PanelProvider
              ->id('admin')
              ->path('admin')
              ->login()
@@ -55,20 +54,17 @@ index 65c24053..01d33e6d 100644
              ->favicon(asset('favicon.svg'))
 -            ->brandLogo(asset('favicon.svg'))
 -            ->brandLogoHeight('2.5rem')
--            ->colors(app(ThemeColors::class)->forSite())
-+            ->brandLogo(asset('brand/clarto-logo-color.png'))
-+            ->darkModeBrandLogo(asset('brand/clarto-logo-negativo.png'))
-+            ->brandLogoHeight('2.25rem')
-+            ->font('DM Sans')
-+            ->colors([...app(ThemeColors::class)->forSite(), 'primary' => Color::hex('#173D38')])
+             ->colors(app(ThemeColors::class)->forSite())
++            // CLARTO identity v2.0: logos, favicon, icons, font and colours (app/Filament/ClartoBrand.php).
++            ->plugin(\App\Filament\ClartoBrand::make())
 +            ->renderHook(
 +                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-+                fn (): string => Blade::render('<p style="margin-top:-.5rem;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;font-weight:600;color:#9E5847">{{ $product }}</p>', ['product' => 'Gestión Inmobiliaria']),
++                fn (): string => \App\Support\Brand::eyebrow('Gestión Inmobiliaria'),
 +            )
              ->renderHook(
                  PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                  fn (): string => Blade::render(
-@@ -62,8 +70,28 @@ public function panel(Panel $panel): Panel
+@@ -62,8 +67,28 @@ class AdminPanelProvider extends PanelProvider
              ->globalSearch()
              ->discoverResources(in: __DIR__.'/../../Filament/Resources', for: 'Liberu\RealEstate\Application\Filament\Resources')
              ->discoverPages(in: __DIR__.'/../../Filament/Pages', for: 'Liberu\RealEstate\Application\Filament\Pages')
@@ -97,7 +93,7 @@ index 65c24053..01d33e6d 100644
              ])
              // Labels are deferred (Closures), not eager __() calls: this array is
              // built once at panel registration, before SetLocale middleware has
-@@ -73,6 +101,7 @@ public function panel(Panel $panel): Panel
+@@ -73,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
              // middleware placed after SetLocale, so both resolve against the
              // same, correct locale.
              ->navigationGroups([
@@ -105,7 +101,7 @@ index 65c24053..01d33e6d 100644
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.sales_lettings')),
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.people_relationships')),
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.property_management')),
-@@ -88,7 +117,6 @@ public function panel(Panel $panel): Panel
+@@ -88,7 +114,6 @@ class AdminPanelProvider extends PanelProvider
              ->discoverWidgets(in: __DIR__.'/../../Filament/Widgets', for: 'Liberu\RealEstate\Application\Filament\Widgets')
              ->widgets([
                  AccountWidget::class,
@@ -114,30 +110,26 @@ index 65c24053..01d33e6d 100644
              ->tenant(Team::class, ownershipRelationship: 'team')
              ->tenantMiddleware([
 diff --git a/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php b/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php
-index b3863db1..db642d75 100644
+index b3863db1..aa511c32 100644
 --- a/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php
 +++ b/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php
-@@ -12,7 +12,7 @@
+@@ -12,7 +12,6 @@ use Filament\Panel;
  use Filament\PanelProvider;
  use Filament\View\PanelsRenderHook;
  use Filament\Widgets\AccountWidget;
 -use Filament\Widgets\FilamentInfoWidget;
-+use Filament\Support\Colors\Color;
  use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
  use Illuminate\Cookie\Middleware\EncryptCookies;
  use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-@@ -36,14 +36,20 @@ public function panel(Panel $panel): Panel
+@@ -36,14 +35,18 @@ class AppPanelProvider extends PanelProvider
              ->id('app')
              ->path('app')
              ->viteTheme('resources/css/filament/theme.css')
 +            ->brandName(config('app.name'))
              ->favicon(asset('favicon.svg'))
--            ->colors(app(ThemeColors::class)->forSite())
-+            ->brandLogo(asset('brand/clarto-logo-color.png'))
-+            ->darkModeBrandLogo(asset('brand/clarto-logo-negativo.png'))
-+            ->brandLogoHeight('2.25rem')
-+            ->font('DM Sans')
-+            ->colors([...app(ThemeColors::class)->forSite(), 'primary' => Color::hex('#173D38')])
+             ->colors(app(ThemeColors::class)->forSite())
++            // CLARTO identity v2.0: logos, favicon, icons, font and colours (app/Filament/ClartoBrand.php).
++            ->plugin(\App\Filament\ClartoBrand::make())
              ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn (): string => Blade::render('@livewire(\'language-switcher\')'))
              ->sidebarCollapsibleOnDesktop()
              ->discoverResources(in: __DIR__.'/../../Filament/App/Resources', for: 'Liberu\RealEstate\Application\Filament\App\Resources')
@@ -148,7 +140,7 @@ index b3863db1..db642d75 100644
              ])
              // Closures throughout (labels and groups): this array is built once
              // at panel registration, before SetLocale middleware runs for the
-@@ -94,7 +100,6 @@ public function panel(Panel $panel): Panel
+@@ -94,7 +97,6 @@ class AppPanelProvider extends PanelProvider
              ->discoverWidgets(in: __DIR__.'/../../Filament/App/Widgets', for: 'Liberu\RealEstate\Application\Filament\App\Widgets')
              ->widgets([
                  AccountWidget::class,
