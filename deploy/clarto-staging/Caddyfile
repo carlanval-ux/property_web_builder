@@ -2,6 +2,14 @@
 # Certificates: Let's Encrypt with automatic renewal (TLS_MODE unset or "acme").
 # TLS_MODE=internal switches to Caddy's local CA (CI, or a host without public DNS).
 
+# HTTP/3 off: Chrome mixing h3 and h2 stalled some requests 6-22 s and left the panel
+# without styles (2026-11-30); h1/h2 only.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
 (tls-acme) {
 }
 
