@@ -22,7 +22,7 @@ Equipo ─► panel.clarto.es ─(API catálogo, clave)─► servidor de la web
 
 `caddy` (TLS y proxy) · `liberu-app` (Apache + PHP 8.5), `liberu-worker` (cola Redis), `liberu-scheduler` ·
 `redis` · `mailpit` · `waha` (WhatsApp, solo red interna) · `web-preview` (TanStack Start en Node; solo si se ha subido la web) ·
-`iopaint` (quitar marcas de agua; opcional, red interna sin salida, ver abajo).
+`iopaint` (quitar marcas de agua; opcional, red interna sin salida, ver abajo) · `voz` (notas de voz del informe semanal; opcional, red interna sin salida, ver abajo).
 
 Versiones fijadas: Liberu por SHA en `versions.env` (rama `staging/clarto` del fork `carlanval-ux/realstate`),
 imágenes por etiqueta (`caddy:2.10.2`, `redis:7.4.5`, `axllent/mailpit:v1.27.10`, `php:8.5-apache-trixie`,
@@ -112,6 +112,28 @@ Apagado por defecto. Para encenderlo:
 echo 'IOPAINT_URL=http://iopaint:8080' >> .env   # activa el perfil «marcas-agua» (scripts/lib.sh) y la función del panel
 scripts/deploy.sh                                # construye clarto/iopaint:1.6.0 y arranca el servicio
 scripts/compose.sh exec -T liberu-worker sh -c 'curl -s -o /dev/null -w "%{http_code}\n" http://iopaint:8080/api/v1/server-config'   # 200
+```
+
+## Notas de voz del informe semanal (opcional)
+
+Servicio `voz` (`voz/Dockerfile`: faster-whisper 1.2.1, modelo `small` int8 dentro de la imagen, ffmpeg). Solo en la red
+interna `voz` (`internal: true`, sin salida a internet): lo llama únicamente `liberu-worker` cuando un socio manda una
+nota de voz al agente del informe semanal (`POST /transcribir`, cabecera `X-Voz-Clave`). El audio no se guarda en
+ningún sitio: va en la petición y se descarta al responder. Atiende de una en una, con 3 CPU a prioridad baja
+(`cpu_shares: 256`) y 1,5 GB de memoria; el modelo vive en un proceso que se crea con la primera nota (~2 s) y se
+cierra tras 5 min sin uso (en reposo, ~30 MB). Construirla deja caché de BuildKit: `docker builder prune` después.
+
+Medido en este VPS (30/11/2026, audios ficticios; Liberu `docs/clarto/informe-semanal-whatsapp-agente.md` §3.3): nota de
+60 s en 20–30 s (peor caso 32,5 s), ~1 GB mientras transcribe, el panel sin cambios (mediana 158–177 ms). Falla con
+cifras («185.000» → «180 y 5000»): por eso el agente siempre enseña «He entendido: …» y espera el «sí».
+
+Apagado por defecto. Para encenderlo (y después, en el panel: Informe semanal → Ajustes → «Entender notas de voz»):
+
+```bash
+echo 'VOZ_URL=http://voz:8000' >> .env              # activa el perfil «voz» (scripts/lib.sh)
+echo "VOZ_CLAVE=$(openssl rand -hex 32)" >> .env    # clave compartida liberu-worker ↔ voz
+scripts/deploy.sh                                   # construye clarto/voz:1.2.1 (~2,3 GB, ~1 min) y arranca el servicio
+scripts/compose.sh exec -T voz python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/salud').status)"   # 200
 ```
 
 ## Decisiones y parches de staging (revisar con upstream)

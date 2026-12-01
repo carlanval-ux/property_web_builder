@@ -24,6 +24,11 @@ if grep -Eq '^IOPAINT_URL=.+' "$BUNDLE_DIR/.env" 2>/dev/null; then
   export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}marcas-agua"
 fi
 
+# Voice notes of the weekly report (faster-whisper): the service runs only once .env sets VOZ_URL (http://voz:8000).
+if grep -Eq '^VOZ_URL=.+' "$BUNDLE_DIR/.env" 2>/dev/null; then
+  export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}voz"
+fi
+
 COMPOSE_PROJECT="${COMPOSE_PROJECT:-clarto-staging}"
 BACKUP_ROOT="${BACKUP_ROOT:-/srv/clarto-staging/backups}"
 

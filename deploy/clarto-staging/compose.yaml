@@ -79,6 +79,9 @@ x-liberu-env: &liberu-env
   PISOS_CONTACTO_TELEFONO: ${PISOS_CONTACTO_TELEFONO:-}
   # Quitar marcas de agua (servicio «iopaint», perfil «marcas-agua»). Vacío = función apagada (solo «revisar fotos»).
   IOPAINT_URL: ${IOPAINT_URL:-}
+  # Notas de voz del informe semanal (servicio «voz», perfil «voz»). Vacío = el agente pide escribirlo.
+  VOZ_URL: ${VOZ_URL:-}
+  VOZ_CLAVE: ${VOZ_CLAVE:-}
   MAIL_MAILER: smtp
   MAIL_HOST: ${MAIL_HOST:-mailpit}
   MAIL_PORT: "${MAIL_PORT:-1025}"
@@ -212,7 +215,7 @@ services:
     environment: *liberu-env
     volumes:
       - liberu_storage:/var/www/html/storage/app
-    networks: [default, marcas-agua]
+    networks: [default, marcas-agua, voz]
     depends_on:
       liberu-app: { condition: service_healthy }
 
@@ -276,6 +279,25 @@ services:
       timeout: 5s
       retries: 5
       start_period: 60s
+
+  # Notas de voz del informe semanal → texto (faster-whisper small int8, CPU). Solo lo llama liberu-worker, por la red
+  # interna «voz» (sin salida a internet; el modelo va en la imagen). El audio no se guarda: llega en la petición y se
+  # descarta al responder. Perfil «voz»: arranca solo si .env define VOZ_URL (scripts/lib.sh). Medido en este VPS
+  # (30/11/2026): nota de 60 s en 20–30 s (peor 32,5 s), ~1 GB mientras transcribe, el modelo se suelta tras 5 min.
+  voz:
+    profiles: ["voz"]
+    build: ./voz
+    image: clarto/voz:1.2.1
+    restart: unless-stopped
+    networks: [voz]
+    environment:
+      VOZ_CLAVE: ${VOZ_CLAVE:-}   # vacía = rechaza todo (401)
+      VOZ_HILOS: "3"
+      VOZ_REPOSO: "300"
+    cpus: 3.0
+    cpu_shares: 256        # baja prioridad frente al panel
+    mem_limit: 1536m
+    memswap_limit: 1536m
 
   # ------------------------------------------------------ website preview --
   # CLARTO website branch under review (clarto.es/inmuebles), no password,
@@ -383,6 +405,8 @@ networks:
   default: {}
   marcas-agua:
     internal: true   # sin salida a internet: ninguna foto sale del servidor
+  voz:
+    internal: true   # sin salida a internet: ninguna nota de voz sale del servidor
 
 volumes:
   caddy_data:
