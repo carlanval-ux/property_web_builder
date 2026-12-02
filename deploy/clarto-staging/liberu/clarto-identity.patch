@@ -395,10 +395,18 @@ index 834fa96d..d1d6c228 100644
      protected function handleRecordUpdate(Model $record, array $data): Model
      {
 diff --git a/modules/real-estate-properties/src/Models/Property.php b/modules/real-estate-properties/src/Models/Property.php
-index 424fcd59..da7174cf 100644
 --- a/modules/real-estate-properties/src/Models/Property.php
 +++ b/modules/real-estate-properties/src/Models/Property.php
-@@ -50,6 +50,9 @@ final class Property extends Model
+@@ -41,6 +41,8 @@
+         'hostel' => 'Hostel',
+         'hunting-lodge' => 'Hunting lodge',
+         'cottage' => 'Cottage',
++        'parking' => 'Parking space',
++        'storage' => 'Storage room',
+     ];
+ 
+     /** @var list<string> */
+@@ -50,6 +52,9 @@
  
      protected $guarded = ['id'];
  
@@ -408,7 +416,7 @@ index 424fcd59..da7174cf 100644
      protected function casts(): array
      {
          return [
-@@ -290,6 +293,10 @@ final class Property extends Model
+@@ -290,6 +295,10 @@
       */
      public function reference(): string
      {
