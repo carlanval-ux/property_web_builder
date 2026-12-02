@@ -246,10 +246,18 @@ index c7ba59c2..43449575 100644
      {
          $user = auth()->user();
 diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-index d619b396..2ebebe87 100644
+index d619b39..59729e1 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-@@ -68,14 +68,14 @@ public static function getPluralModelLabel(): string
+@@ -5,6 +5,7 @@ declare(strict_types=1);
+ namespace Liberu\RealEstate\PropertiesFilament\Resources;
+ 
+ use Filament\Actions\Action;
++use Filament\Actions\ActionGroup;
+ use Filament\Actions\BulkActionGroup;
+ use Filament\Actions\DeleteAction;
+ use Filament\Actions\DeleteBulkAction;
+@@ -68,14 +69,14 @@ final class PropertyResource extends Resource
      public static function form(Schema $schema): Schema
      {
          return $schema->components([
@@ -266,7 +274,7 @@ index d619b396..2ebebe87 100644
                              Select::make('deal_type')
                                  ->label(__('filament.property.fields.deal_type'))
                                  ->options([
-@@ -87,7 +87,7 @@ public static function form(Schema $schema): Schema
+@@ -87,7 +88,7 @@ final class PropertyResource extends Resource
                                  ->required(),
                              Select::make('property_type')
                                  ->label(__('filament.property.fields.property_type'))
@@ -275,7 +283,7 @@ index d619b396..2ebebe87 100644
                                  ->required(),
                              Select::make('property_category_id')
                                  ->label(__('filament.property.fields.property_category_id'))
-@@ -119,6 +119,15 @@ public static function form(Schema $schema): Schema
+@@ -119,6 +120,15 @@ final class PropertyResource extends Resource
                                  ->nullable(),
                          ]),
                  ]),
@@ -291,7 +299,7 @@ index d619b396..2ebebe87 100644
                  Tab::make(__('filament.property.sections.location'))->schema([
                      Section::make(__('filament.property.sections.location'))
                          ->description(__('filament.property.sections.location_description'))
-@@ -139,7 +148,6 @@ public static function form(Schema $schema): Schema
+@@ -139,7 +149,6 @@ final class PropertyResource extends Resource
                      Section::make(__('filament.property.sections.description'))
                          ->columns(1)
                          ->schema([
@@ -299,7 +307,7 @@ index d619b396..2ebebe87 100644
                              Textarea::make('internal_notes')->label(__('filament.property.fields.internal_notes'))->columnSpanFull(),
                          ]),
                  ]),
-@@ -150,16 +158,6 @@ public static function form(Schema $schema): Schema
+@@ -150,16 +159,6 @@ final class PropertyResource extends Resource
                          ->schema([
                              TextInput::make('price')->label(__('filament.property.fields.price'))->numeric()->minValue(0),
                              TextInput::make('currency')->label(__('filament.property.fields.currency'))->length(3)->default(config('app.currency', 'GBP')),
@@ -316,7 +324,7 @@ index d619b396..2ebebe87 100644
                          ]),
                  ]),
                  Tab::make(__('filament.property.sections.energy'))->schema([
-@@ -167,7 +165,6 @@ public static function form(Schema $schema): Schema
+@@ -167,7 +166,6 @@ final class PropertyResource extends Resource
                          ->description(__('filament.property.sections.energy_description'))
                          ->columns(3)
                          ->schema([
@@ -324,7 +332,7 @@ index d619b396..2ebebe87 100644
                              TextInput::make('energy_score')->label(__('filament.property.fields.energy_score'))->numeric()->minValue(0)->maxValue(100),
                              TextInput::make('walkability_score')->label(__('filament.property.fields.walkability_score'))->numeric()->minValue(0)->maxValue(100),
                              TextInput::make('transit_score')->label(__('filament.property.fields.transit_score'))->numeric()->minValue(0)->maxValue(100),
-@@ -264,6 +261,8 @@ public static function table(Table $table): Table
+@@ -264,6 +262,8 @@ final class PropertyResource extends Resource
                          : null),
                  TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
                  TextColumn::make('title')->label(__('filament.property.fields.title'))->searchable()->sortable()->wrap()->limit(40),
@@ -333,7 +341,7 @@ index d619b396..2ebebe87 100644
                  TextColumn::make('address')->label(__('filament.property.fields.address'))->searchable()->sortable()->wrap(),
                  TextColumn::make('territory.name')->label(__('filament.property.fields.territory_id'))->sortable(),
                  TextColumn::make('region.name')->label(__('filament.property.fields.region_id'))->sortable()->toggleable(isToggledHiddenByDefault: true),
-@@ -271,13 +270,11 @@ public static function table(Table $table): Table
+@@ -271,13 +271,11 @@ final class PropertyResource extends Resource
                  TextColumn::make('agent.name')->label(__('filament.property.fields.agent_id'))->sortable(),
                  TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->searchable()->sortable(),
                  TextColumn::make('deal_type')->label(__('filament.property.fields.deal_type'))->badge()->formatStateUsing(fn (\Liberu\RealEstate\Properties\Domain\DealType|string|null $state): string => $state !== null ? __('filament.property.deal_types.'.($state instanceof DealType ? $state->value : $state)) : '—'),
@@ -349,7 +357,7 @@ index d619b396..2ebebe87 100644
                  TextColumn::make('year_built')->label(__('filament.property.fields.year_built'))->sortable(),
                  TextColumn::make('price_per_square_foot')->label(__('Price per sq ft'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
                  TextColumn::make('price_per_square_meter')->label(__('Price per m²'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
-@@ -287,7 +284,9 @@ public static function table(Table $table): Table
+@@ -287,7 +285,9 @@ final class PropertyResource extends Resource
                  TextColumn::make('created_at')->label(__('filament.property.fields.created_at'))->dateTime()->sortable(),
              ])
              ->filters([
@@ -360,34 +368,182 @@ index d619b396..2ebebe87 100644
                  SelectFilter::make('property_template_id')
                      ->label('Template')
                      ->options(fn (): array => PropertyTemplate::query()->forTeam(auth()->user()?->current_team_id ?? 0)->orderBy('name')->pluck('name', 'id')->all()),
-@@ -346,7 +345,7 @@ public static function table(Table $table): Table
-                         TextInput::make('label')->label(__('filament.property.fields.label'))->required()->maxLength(80),
-                         TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
-                         TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
+@@ -309,89 +309,101 @@ final class PropertyResource extends Resource
+                         ? $query->whereRaw('1 = 0')
+                         : $query->favoritedBy(auth()->user()->current_team_id, auth()->id())),
+             ])
++            // CLARTO: «Editar» stays visible; the other row actions go into one «Acciones» dropdown (owner, 02/12/2026).
+             ->recordActions([
+                 EditAction::make(),
+-                Action::make('favorite')
+-                    ->label(__('filament.property.actions.favorite'))
+-                    ->action(fn (Property $record): bool => app(TogglePropertyFavorite::class)->handle($record->team_id, auth()->id(), $record->getKey())),
+-                Action::make('similar')
+-                    ->label(__('filament.property.actions.similar'))
+-                    ->action(function (Property $record): void {
+-                        Notification::make()
+-                            ->title(__('filament.property.actions.similar_found', ['count' => $record->similarProperties()->count()]))
+-                            ->success()
+-                            ->send();
+-                    }),
+-                Action::make('tax_estimate')
+-                    ->label(__('filament.property.actions.tax_estimate'))
+-                    ->form([
+-                        Select::make('buyer_type')
+-                            ->label(__('filament.property.fields.buyer_type'))
+-                            ->options(collect(['first_time_buyer', 'home_mover', 'additional_property'])->mapWithKeys(fn (string $value): array => [$value => __('filament.property.buyer_types.'.$value)])->all())
+-                            ->required()
+-                            ->default('home_mover'),
+-                        TextInput::make('country')->label(__('filament.property.fields.country'))->required()->maxLength(80)->default('GB'),
+-                    ])
+-                    ->action(function (Property $record, array $data): void {
+-                        $estimate = app(EstimatePropertyTax::class)->handle((float) $record->price, (string) $data['country'], $data);
+-                        Notification::make()
+-                            ->title(__('filament.property.actions.tax_estimated', ['amount' => number_format((float) $estimate['total_tax'], 2)]))
+-                            ->warning()
+-                            ->send();
+-                    })
+-                    ->visible(fn (Property $record): bool => $record->price !== null),
+-                Action::make('unit')
+-                    ->label(__('filament.property.actions.unit'))
+-                    ->form([
+-                        TextInput::make('label')->label(__('filament.property.fields.label'))->required()->maxLength(80),
+-                        TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
+-                        TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
 -                        TextInput::make('area_sqft')->label(__('Area (sq ft)'))->numeric()->minValue(0),
-+                        TextInput::make('area_sqft')->label('Superficie construida (m²)')->numeric()->minValue(0),
-                     ])
-                     ->action(fn (Property $record, array $data): mixed => app(UpsertPropertyUnit::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
-                 Action::make('key')
-@@ -381,6 +380,15 @@ public static function table(Table $table): Table
-                     ->label(__('filament.property.actions.under_offer'))
-                     ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::UnderOffer))
-                     ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available),
-+                // CLARTO: allowed by TransitionProperty but missing in the list actions.
-+                Action::make('release_offer')
-+                    ->label(__('filament.property.actions.release_offer'))
-+                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Available))
-+                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::UnderOffer),
-+                Action::make('let')
-+                    ->label(__('filament.property.actions.let'))
-+                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Let))
-+                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available && ($record->deal_type?->value ?? 'sale') !== 'sale'),
-                 Action::make('sold')
-                     ->label(__('filament.property.actions.sold'))
-                     ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Sold))
-@@ -391,7 +399,7 @@ public static function table(Table $table): Table
-                     ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Draft, PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
-                 DeleteAction::make(),
+-                    ])
+-                    ->action(fn (Property $record, array $data): mixed => app(UpsertPropertyUnit::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
+-                Action::make('key')
+-                    ->label(__('filament.property.actions.key'))
+-                    ->form([
+-                        TextInput::make('key_reference')->label(__('filament.property.fields.key_reference'))->required()->maxLength(80),
+-                        TextInput::make('quantity')->label(__('filament.property.fields.quantity'))->numeric()->required()->minValue(1),
+-                        Textarea::make('notes')->label(__('filament.property.fields.notes')),
+-                    ])
+-                    ->action(fn (Property $record, array $data): mixed => app(RecordPropertyKey::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
+-                Action::make('submit_for_moderation')
+-                    ->label(__('filament.property.actions.moderation'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Moderation))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Draft),
+-                Action::make('publish_moderated')
+-                    ->label(__('filament.property.actions.publish'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Published))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Moderation),
+-                Action::make('archive_publication')
+-                    ->label(__('filament.property.actions.archive'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Archive))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Published),
+-                Action::make('restore_draft')
+-                    ->label(__('filament.property.actions.restore_to_draft'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Draft))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Archive),
+-                Action::make('available')
+-                    ->label(__('filament.property.actions.publish'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Available))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Draft),
+-                Action::make('under_offer')
+-                    ->label(__('filament.property.actions.under_offer'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::UnderOffer))
+-                    ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available),
+-                Action::make('sold')
+-                    ->label(__('filament.property.actions.sold'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Sold))
+-                    ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
+-                Action::make('withdraw')
+-                    ->label(__('filament.property.actions.withdraw'))
+-                    ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Withdrawn))
+-                    ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Draft, PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
+-                DeleteAction::make(),
++                ActionGroup::make([
++                    Action::make('favorite')
++                        ->label(__('filament.property.actions.favorite'))
++                        ->action(fn (Property $record): bool => app(TogglePropertyFavorite::class)->handle($record->team_id, auth()->id(), $record->getKey())),
++                    Action::make('similar')
++                        ->label(__('filament.property.actions.similar'))
++                        ->action(function (Property $record): void {
++                            Notification::make()
++                                ->title(__('filament.property.actions.similar_found', ['count' => $record->similarProperties()->count()]))
++                                ->success()
++                                ->send();
++                        }),
++                    Action::make('tax_estimate')
++                        ->label(__('filament.property.actions.tax_estimate'))
++                        ->form([
++                            Select::make('buyer_type')
++                                ->label(__('filament.property.fields.buyer_type'))
++                                ->options(collect(['first_time_buyer', 'home_mover', 'additional_property'])->mapWithKeys(fn (string $value): array => [$value => __('filament.property.buyer_types.'.$value)])->all())
++                                ->required()
++                                ->default('home_mover'),
++                            TextInput::make('country')->label(__('filament.property.fields.country'))->required()->maxLength(80)->default('GB'),
++                        ])
++                        ->action(function (Property $record, array $data): void {
++                            $estimate = app(EstimatePropertyTax::class)->handle((float) $record->price, (string) $data['country'], $data);
++                            Notification::make()
++                                ->title(__('filament.property.actions.tax_estimated', ['amount' => number_format((float) $estimate['total_tax'], 2)]))
++                                ->warning()
++                                ->send();
++                        })
++                        ->visible(fn (Property $record): bool => $record->price !== null),
++                    Action::make('unit')
++                        ->label(__('filament.property.actions.unit'))
++                        ->form([
++                            TextInput::make('label')->label(__('filament.property.fields.label'))->required()->maxLength(80),
++                            TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
++                            TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
++                            TextInput::make('area_sqft')->label('Superficie construida (m²)')->numeric()->minValue(0),
++                        ])
++                        ->action(fn (Property $record, array $data): mixed => app(UpsertPropertyUnit::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
++                    Action::make('key')
++                        ->label(__('filament.property.actions.key'))
++                        ->form([
++                            TextInput::make('key_reference')->label(__('filament.property.fields.key_reference'))->required()->maxLength(80),
++                            TextInput::make('quantity')->label(__('filament.property.fields.quantity'))->numeric()->required()->minValue(1),
++                            Textarea::make('notes')->label(__('filament.property.fields.notes')),
++                        ])
++                        ->action(fn (Property $record, array $data): mixed => app(RecordPropertyKey::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
++                    Action::make('submit_for_moderation')
++                        ->label(__('filament.property.actions.moderation'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Moderation))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Draft),
++                    Action::make('publish_moderated')
++                        ->label(__('filament.property.actions.publish'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Published))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Moderation),
++                    Action::make('archive_publication')
++                        ->label(__('filament.property.actions.archive'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Archive))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Published),
++                    Action::make('restore_draft')
++                        ->label(__('filament.property.actions.restore_to_draft'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Draft))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Archive),
++                    Action::make('available')
++                        ->label(__('filament.property.actions.publish'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Available))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Draft),
++                    Action::make('under_offer')
++                        ->label(__('filament.property.actions.under_offer'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::UnderOffer))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available),
++                    // CLARTO: allowed by TransitionProperty but missing in the list actions.
++                    Action::make('release_offer')
++                        ->label(__('filament.property.actions.release_offer'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Available))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::UnderOffer),
++                    Action::make('let')
++                        ->label(__('filament.property.actions.let'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Let))
++                        ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available && ($record->deal_type?->value ?? 'sale') !== 'sale'),
++                    Action::make('sold')
++                        ->label(__('filament.property.actions.sold'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Sold))
++                        ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
++                    Action::make('withdraw')
++                        ->label(__('filament.property.actions.withdraw'))
++                        ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Withdrawn))
++                        ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Draft, PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
++                    DeleteAction::make(),
++                ])->label('Acciones')->icon('heroicon-m-chevron-down')->button()->color('gray'),
              ])
 -            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])])
 +            ->toolbarActions([BulkActionGroup::make([...\App\Filament\PropertyPortals::bulkActions(), DeleteBulkAction::make()])])
