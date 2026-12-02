@@ -36,7 +36,7 @@ diff --git a/modules/real-estate-application/src/Providers/Filament/AdminPanelPr
 index 65c24053..c9699c63 100644
 --- a/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php
 +++ b/modules/real-estate-application/src/Providers/Filament/AdminPanelProvider.php
-@@ -12,7 +12,6 @@ use Filament\Panel;
+@@ -12,7 +12,6 @@
  use Filament\PanelProvider;
  use Filament\View\PanelsRenderHook;
  use Filament\Widgets\AccountWidget;
@@ -44,7 +44,7 @@ index 65c24053..c9699c63 100644
  use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
  use Illuminate\Cookie\Middleware\EncryptCookies;
  use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-@@ -42,11 +41,17 @@ class AdminPanelProvider extends PanelProvider
+@@ -42,11 +41,17 @@ public function panel(Panel $panel): Panel
              ->id('admin')
              ->path('admin')
              ->login()
@@ -64,7 +64,7 @@ index 65c24053..c9699c63 100644
              ->renderHook(
                  PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                  fn (): string => Blade::render(
-@@ -62,8 +67,28 @@ class AdminPanelProvider extends PanelProvider
+@@ -62,8 +67,28 @@ public function panel(Panel $panel): Panel
              ->globalSearch()
              ->discoverResources(in: __DIR__.'/../../Filament/Resources', for: 'Liberu\RealEstate\Application\Filament\Resources')
              ->discoverPages(in: __DIR__.'/../../Filament/Pages', for: 'Liberu\RealEstate\Application\Filament\Pages')
@@ -93,7 +93,7 @@ index 65c24053..c9699c63 100644
              ])
              // Labels are deferred (Closures), not eager __() calls: this array is
              // built once at panel registration, before SetLocale middleware has
-@@ -73,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
+@@ -73,6 +98,7 @@ public function panel(Panel $panel): Panel
              // middleware placed after SetLocale, so both resolve against the
              // same, correct locale.
              ->navigationGroups([
@@ -101,7 +101,7 @@ index 65c24053..c9699c63 100644
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.sales_lettings')),
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.people_relationships')),
                  NavigationGroup::make(fn (): string => __('filament.nav_groups.property_management')),
-@@ -88,7 +114,6 @@ class AdminPanelProvider extends PanelProvider
+@@ -88,7 +114,6 @@ public function panel(Panel $panel): Panel
              ->discoverWidgets(in: __DIR__.'/../../Filament/Widgets', for: 'Liberu\RealEstate\Application\Filament\Widgets')
              ->widgets([
                  AccountWidget::class,
@@ -113,7 +113,7 @@ diff --git a/modules/real-estate-application/src/Providers/Filament/AppPanelProv
 index b3863db1..aa511c32 100644
 --- a/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php
 +++ b/modules/real-estate-application/src/Providers/Filament/AppPanelProvider.php
-@@ -12,7 +12,6 @@ use Filament\Panel;
+@@ -12,7 +12,6 @@
  use Filament\PanelProvider;
  use Filament\View\PanelsRenderHook;
  use Filament\Widgets\AccountWidget;
@@ -121,7 +121,7 @@ index b3863db1..aa511c32 100644
  use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
  use Illuminate\Cookie\Middleware\EncryptCookies;
  use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-@@ -36,14 +35,18 @@ class AppPanelProvider extends PanelProvider
+@@ -36,14 +35,18 @@ public function panel(Panel $panel): Panel
              ->id('app')
              ->path('app')
              ->viteTheme('resources/css/filament/theme.css')
@@ -140,7 +140,7 @@ index b3863db1..aa511c32 100644
              ])
              // Closures throughout (labels and groups): this array is built once
              // at panel registration, before SetLocale middleware runs for the
-@@ -94,7 +97,6 @@ class AppPanelProvider extends PanelProvider
+@@ -94,7 +97,6 @@ public function panel(Panel $panel): Panel
              ->discoverWidgets(in: __DIR__.'/../../Filament/App/Widgets', for: 'Liberu\RealEstate\Application\Filament\App\Widgets')
              ->widgets([
                  AccountWidget::class,
@@ -162,7 +162,7 @@ index 6febd55f..620abaaa 100644
          foreach (self::groupsFor($panel->getId()) as $group => $classes) {
              foreach ($classes as $sort => $class) {
                  if (class_exists($class) && method_exists($class, 'navigationGroup')) {
-@@ -68,6 +71,7 @@ final class NavigationGroups
+@@ -68,6 +71,7 @@ private static function groupsFor(string $panel): array
              __('filament.nav_groups.marketing_portals') => [
                  10 => 'Liberu\\RealEstate\\MarketingFilament\\Resources\\MarketingCampaignResource',
                  20 => 'Liberu\\RealEstate\\MarketingFilament\\Resources\\NewsArticleResource',
@@ -170,7 +170,7 @@ index 6febd55f..620abaaa 100644
                  40 => 'Liberu\\RealEstate\\RightmoveFilament\\Resources\\RightmoveSyncResource',
                  50 => 'Liberu\\RealEstate\\ZooplaFilament\\Resources\\ZooplaSyncResource',
                  60 => 'Liberu\\RealEstate\\OnTheMarketFilament\\Resources\\OnTheMarketSyncResource',
-@@ -79,7 +83,6 @@ final class NavigationGroups
+@@ -79,7 +83,6 @@ private static function groupsFor(string $panel): array
              ],
              __('filament.nav_groups.instructions_media') => [
                  10 => 'Liberu\\RealEstate\\InstructionsFilament\\Resources\\InstructionResource',
@@ -178,7 +178,7 @@ index 6febd55f..620abaaa 100644
              ],
              __('filament.nav_groups.organisation') => [
                  10 => 'Liberu\\Foundation\\OrganizationsFilament\\Resources\\TeamResource',
-@@ -121,6 +124,8 @@ final class NavigationGroups
+@@ -121,6 +124,8 @@ private static function groupsFor(string $panel): array
                  50 => 'Liberu\\Foundation\\ImportExportFilament\\Pages\\Overview',
                  60 => 'Liberu\\Foundation\\DeveloperExperienceFilament\\Pages\\Overview',
                  70 => 'Liberu\\Foundation\\AuditFilament\\Resources\\ActivityLogResource',
@@ -191,7 +191,7 @@ diff --git a/modules/real-estate-instructions-filament/src/Resources/Instruction
 index 7a2fc332..1639636c 100644
 --- a/modules/real-estate-instructions-filament/src/Resources/InstructionResource.php
 +++ b/modules/real-estate-instructions-filament/src/Resources/InstructionResource.php
-@@ -61,6 +61,7 @@ final class InstructionResource extends Resource
+@@ -61,6 +61,7 @@ public static function table(Table $table): Table
          return $table->columns([TextColumn::make('subject')->label(__('filament.instruction.fields.subject'))->searchable(), TextColumn::make('status')->label(__('filament.instruction.fields.status'))->badge(), TextColumn::make('created_at')->label(__('filament.instruction.fields.created_at'))->dateTime()->sortable()])
              ->recordActions([
                  EditAction::make(),
@@ -223,7 +223,7 @@ index 1933fa13..a9463d29 100644
      {
          $user = auth()->user();
 diff --git a/modules/real-estate-parties-filament/src/Resources/PartyResource/Pages/EditParty.php b/modules/real-estate-parties-filament/src/Resources/PartyResource/Pages/EditParty.php
-index c7ba59c2..02daa476 100644
+index c7ba59c2..43449575 100644
 --- a/modules/real-estate-parties-filament/src/Resources/PartyResource/Pages/EditParty.php
 +++ b/modules/real-estate-parties-filament/src/Resources/PartyResource/Pages/EditParty.php
 @@ -13,6 +13,18 @@ final class EditParty extends EditRecord
@@ -236,10 +236,10 @@ index c7ba59c2..02daa476 100644
 +        return [...parent::getHeaderActions(), ...\App\Filament\Communications\CommunicationsUi::actions()];
 +    }
 +
-+    /** CLARTO: the client's «Documents» and «Communications» timeline below the form. */
++    /** CLARTO: the client's «Documents», «WhatsApp» window (chat) and «Communications» timeline below the form. */
 +    public function content(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
 +    {
-+        return $schema->components([$this->getFormContentComponent(), $this->getRelationManagersContentComponent(), \App\Filament\Documents\DocumentsUi::clientSection($this->getRecord()), \App\Filament\Communications\CommunicationsUi::section($this->getRecord())]);
++        return $schema->components([$this->getFormContentComponent(), $this->getRelationManagersContentComponent(), \App\Filament\Documents\DocumentsUi::clientSection($this->getRecord()), \App\Filament\Communications\WhatsAppChatUi::clientSection($this->getRecord()), \App\Filament\Communications\CommunicationsUi::section($this->getRecord())]);
 +    }
 +
      protected function handleRecordUpdate(Model $record, array $data): Model
@@ -249,7 +249,7 @@ diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResou
 index d619b396..75dace1f 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-@@ -68,14 +68,14 @@ final class PropertyResource extends Resource
+@@ -68,14 +68,14 @@ public static function getPluralModelLabel(): string
      public static function form(Schema $schema): Schema
      {
          return $schema->components([
@@ -266,7 +266,7 @@ index d619b396..75dace1f 100644
                              Select::make('deal_type')
                                  ->label(__('filament.property.fields.deal_type'))
                                  ->options([
-@@ -87,7 +87,7 @@ final class PropertyResource extends Resource
+@@ -87,7 +87,7 @@ public static function form(Schema $schema): Schema
                                  ->required(),
                              Select::make('property_type')
                                  ->label(__('filament.property.fields.property_type'))
@@ -275,7 +275,7 @@ index d619b396..75dace1f 100644
                                  ->required(),
                              Select::make('property_category_id')
                                  ->label(__('filament.property.fields.property_category_id'))
-@@ -119,6 +119,14 @@ final class PropertyResource extends Resource
+@@ -119,6 +119,14 @@ public static function form(Schema $schema): Schema
                                  ->nullable(),
                          ]),
                  ]),
@@ -290,7 +290,7 @@ index d619b396..75dace1f 100644
                  Tab::make(__('filament.property.sections.location'))->schema([
                      Section::make(__('filament.property.sections.location'))
                          ->description(__('filament.property.sections.location_description'))
-@@ -139,7 +147,6 @@ final class PropertyResource extends Resource
+@@ -139,7 +147,6 @@ public static function form(Schema $schema): Schema
                      Section::make(__('filament.property.sections.description'))
                          ->columns(1)
                          ->schema([
@@ -298,7 +298,7 @@ index d619b396..75dace1f 100644
                              Textarea::make('internal_notes')->label(__('filament.property.fields.internal_notes'))->columnSpanFull(),
                          ]),
                  ]),
-@@ -153,7 +160,7 @@ final class PropertyResource extends Resource
+@@ -153,7 +160,7 @@ public static function form(Schema $schema): Schema
                              TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
                              TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
                              TextInput::make('reception_rooms')->label(__('filament.property.fields.reception_rooms'))->numeric()->minValue(0),
@@ -307,7 +307,7 @@ index d619b396..75dace1f 100644
                              TextInput::make('year_built')
                                  ->label(__('filament.property.fields.year_built'))
                                  ->numeric()
-@@ -264,6 +271,8 @@ final class PropertyResource extends Resource
+@@ -264,6 +271,8 @@ public static function table(Table $table): Table
                          : null),
                  TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
                  TextColumn::make('title')->label(__('filament.property.fields.title'))->searchable()->sortable()->wrap()->limit(40),
@@ -316,7 +316,7 @@ index d619b396..75dace1f 100644
                  TextColumn::make('address')->label(__('filament.property.fields.address'))->searchable()->sortable()->wrap(),
                  TextColumn::make('territory.name')->label(__('filament.property.fields.territory_id'))->sortable(),
                  TextColumn::make('region.name')->label(__('filament.property.fields.region_id'))->sortable()->toggleable(isToggledHiddenByDefault: true),
-@@ -271,13 +280,11 @@ final class PropertyResource extends Resource
+@@ -271,13 +280,11 @@ public static function table(Table $table): Table
                  TextColumn::make('agent.name')->label(__('filament.property.fields.agent_id'))->sortable(),
                  TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->searchable()->sortable(),
                  TextColumn::make('deal_type')->label(__('filament.property.fields.deal_type'))->badge()->formatStateUsing(fn (\Liberu\RealEstate\Properties\Domain\DealType|string|null $state): string => $state !== null ? __('filament.property.deal_types.'.($state instanceof DealType ? $state->value : $state)) : '—'),
@@ -332,7 +332,7 @@ index d619b396..75dace1f 100644
                  TextColumn::make('year_built')->label(__('filament.property.fields.year_built'))->sortable(),
                  TextColumn::make('price_per_square_foot')->label(__('Price per sq ft'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
                  TextColumn::make('price_per_square_meter')->label(__('Price per m²'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
-@@ -287,7 +294,9 @@ final class PropertyResource extends Resource
+@@ -287,7 +294,9 @@ public static function table(Table $table): Table
                  TextColumn::make('created_at')->label(__('filament.property.fields.created_at'))->dateTime()->sortable(),
              ])
              ->filters([
@@ -343,7 +343,7 @@ index d619b396..75dace1f 100644
                  SelectFilter::make('property_template_id')
                      ->label('Template')
                      ->options(fn (): array => PropertyTemplate::query()->forTeam(auth()->user()?->current_team_id ?? 0)->orderBy('name')->pluck('name', 'id')->all()),
-@@ -346,7 +355,7 @@ final class PropertyResource extends Resource
+@@ -346,7 +355,7 @@ public static function table(Table $table): Table
                          TextInput::make('label')->label(__('filament.property.fields.label'))->required()->maxLength(80),
                          TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
                          TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
@@ -352,7 +352,7 @@ index d619b396..75dace1f 100644
                      ])
                      ->action(fn (Property $record, array $data): mixed => app(UpsertPropertyUnit::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
                  Action::make('key')
-@@ -381,6 +390,15 @@ final class PropertyResource extends Resource
+@@ -381,6 +390,15 @@ public static function table(Table $table): Table
                      ->label(__('filament.property.actions.under_offer'))
                      ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::UnderOffer))
                      ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available),
@@ -368,7 +368,7 @@ index d619b396..75dace1f 100644
                  Action::make('sold')
                      ->label(__('filament.property.actions.sold'))
                      ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Sold))
-@@ -391,7 +409,7 @@ final class PropertyResource extends Resource
+@@ -391,7 +409,7 @@ public static function table(Table $table): Table
                      ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Draft, PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
                  DeleteAction::make(),
              ])
@@ -395,9 +395,10 @@ index 834fa96d..d1d6c228 100644
      protected function handleRecordUpdate(Model $record, array $data): Model
      {
 diff --git a/modules/real-estate-properties/src/Models/Property.php b/modules/real-estate-properties/src/Models/Property.php
+index 424fcd59..6669823f 100644
 --- a/modules/real-estate-properties/src/Models/Property.php
 +++ b/modules/real-estate-properties/src/Models/Property.php
-@@ -41,6 +41,8 @@
+@@ -41,6 +41,8 @@ final class Property extends Model
          'hostel' => 'Hostel',
          'hunting-lodge' => 'Hunting lodge',
          'cottage' => 'Cottage',
@@ -406,7 +407,7 @@ diff --git a/modules/real-estate-properties/src/Models/Property.php b/modules/re
      ];
  
      /** @var list<string> */
-@@ -50,6 +52,9 @@
+@@ -50,6 +52,9 @@ final class Property extends Model
  
      protected $guarded = ['id'];
  
@@ -416,7 +417,7 @@ diff --git a/modules/real-estate-properties/src/Models/Property.php b/modules/re
      protected function casts(): array
      {
          return [
-@@ -290,6 +295,10 @@
+@@ -290,6 +295,10 @@ public function isHmo(): bool
       */
      public function reference(): string
      {
@@ -440,7 +441,7 @@ index d56e1f5a..0226d2fc 100644
      'navigation' => [
          'properties' => 'Properties',
          'how_it_works' => 'How it works',
-@@ -48,7 +48,7 @@ return [
+@@ -48,7 +48,7 @@
          'no_image' => 'Property image unavailable',
          'empty' => 'No properties are available yet.',
      ],
