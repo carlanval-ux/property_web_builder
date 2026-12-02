@@ -4,7 +4,7 @@
 #
 #   sudo scripts/backup.sh            -> $BACKUP_ROOT/<UTC timestamp>/
 #
-# Retention: BACKUP_RETENTION_DAYS (default 14). Optional off-site copy:
+# Retention: the newest BACKUP_KEEP backups (default 5). Optional off-site copy:
 # BACKUP_OFFSITE_CMD (e.g. an rclone/restic command) receives the backup dir.
 source "$(dirname "$0")/lib.sh"
 require_env_file
@@ -54,4 +54,9 @@ if [ -n "${BACKUP_OFFSITE_CMD:-}" ]; then
   $BACKUP_OFFSITE_CMD "$dest"
 fi
 
-find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '20*Z' -mtime +"${BACKUP_RETENTION_DAYS:-14}" -print -exec rm -rf {} +
+# Keep only the newest BACKUP_KEEP backups (owner, 02/12/2026: each one is ~1.5 GB and grows; one per deploy).
+# ponytail: plain count, all of them may be from the same day; keep one per day as well if that ever matters.
+ls -1d "$BACKUP_ROOT"/20*Z 2>/dev/null | sort | head -n -"${BACKUP_KEEP:-5}" | while read -r old; do
+  log "retention: removing $old"
+  rm -rf -- "$old"
+done
