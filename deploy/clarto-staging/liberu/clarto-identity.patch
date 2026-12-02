@@ -246,7 +246,7 @@ index c7ba59c2..43449575 100644
      {
          $user = auth()->user();
 diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-index d619b396..75dace1f 100644
+index d619b396..2ebebe87 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 @@ -68,14 +68,14 @@ public static function getPluralModelLabel(): string
@@ -275,10 +275,11 @@ index d619b396..75dace1f 100644
                                  ->required(),
                              Select::make('property_category_id')
                                  ->label(__('filament.property.fields.property_category_id'))
-@@ -119,6 +119,14 @@ public static function form(Schema $schema): Schema
+@@ -119,6 +119,15 @@ public static function form(Schema $schema): Schema
                                  ->nullable(),
                          ]),
                  ]),
++                \App\Filament\PropertyDetailsTab::tab(),   // CLARTO: «Detalles» (dormitorios, superficies, planta, cocina, energía…) as on the website
 +                // CLARTO: title, descriptions and SEO in es/en/tr (App\Filament\PropertyPublicTexts).
 +                \App\Filament\PropertyPublicTexts::tab(),
 +                \App\Filament\PropertyPhotos::tab(),
@@ -290,7 +291,7 @@ index d619b396..75dace1f 100644
                  Tab::make(__('filament.property.sections.location'))->schema([
                      Section::make(__('filament.property.sections.location'))
                          ->description(__('filament.property.sections.location_description'))
-@@ -139,7 +147,6 @@ public static function form(Schema $schema): Schema
+@@ -139,7 +148,6 @@ public static function form(Schema $schema): Schema
                      Section::make(__('filament.property.sections.description'))
                          ->columns(1)
                          ->schema([
@@ -298,16 +299,32 @@ index d619b396..75dace1f 100644
                              Textarea::make('internal_notes')->label(__('filament.property.fields.internal_notes'))->columnSpanFull(),
                          ]),
                  ]),
-@@ -153,7 +160,7 @@ public static function form(Schema $schema): Schema
-                             TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
-                             TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
-                             TextInput::make('reception_rooms')->label(__('filament.property.fields.reception_rooms'))->numeric()->minValue(0),
+@@ -150,16 +158,6 @@ public static function form(Schema $schema): Schema
+                         ->schema([
+                             TextInput::make('price')->label(__('filament.property.fields.price'))->numeric()->minValue(0),
+                             TextInput::make('currency')->label(__('filament.property.fields.currency'))->length(3)->default(config('app.currency', 'GBP')),
+-                            TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
+-                            TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
+-                            TextInput::make('reception_rooms')->label(__('filament.property.fields.reception_rooms'))->numeric()->minValue(0),
 -                            TextInput::make('area_sqft')->label(__('Area (sq ft)'))->numeric()->minValue(0),
-+                            TextInput::make('area_sqft')->label('Superficie construida (m²)')->numeric()->minValue(0),
-                             TextInput::make('year_built')
-                                 ->label(__('filament.property.fields.year_built'))
-                                 ->numeric()
-@@ -264,6 +271,8 @@ public static function table(Table $table): Table
+-                            TextInput::make('year_built')
+-                                ->label(__('filament.property.fields.year_built'))
+-                                ->numeric()
+-                                ->minValue(Property::EARLIEST_YEAR_BUILT)
+-                                ->maxValue(Property::latestYearBuilt())
+-                                ->helperText(Property::yearBuiltMessage()),
+                         ]),
+                 ]),
+                 Tab::make(__('filament.property.sections.energy'))->schema([
+@@ -167,7 +165,6 @@ public static function form(Schema $schema): Schema
+                         ->description(__('filament.property.sections.energy_description'))
+                         ->columns(3)
+                         ->schema([
+-                            TextInput::make('energy_rating')->label(__('filament.property.fields.energy_rating'))->maxLength(10),
+                             TextInput::make('energy_score')->label(__('filament.property.fields.energy_score'))->numeric()->minValue(0)->maxValue(100),
+                             TextInput::make('walkability_score')->label(__('filament.property.fields.walkability_score'))->numeric()->minValue(0)->maxValue(100),
+                             TextInput::make('transit_score')->label(__('filament.property.fields.transit_score'))->numeric()->minValue(0)->maxValue(100),
+@@ -264,6 +261,8 @@ public static function table(Table $table): Table
                          : null),
                  TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
                  TextColumn::make('title')->label(__('filament.property.fields.title'))->searchable()->sortable()->wrap()->limit(40),
@@ -316,7 +333,7 @@ index d619b396..75dace1f 100644
                  TextColumn::make('address')->label(__('filament.property.fields.address'))->searchable()->sortable()->wrap(),
                  TextColumn::make('territory.name')->label(__('filament.property.fields.territory_id'))->sortable(),
                  TextColumn::make('region.name')->label(__('filament.property.fields.region_id'))->sortable()->toggleable(isToggledHiddenByDefault: true),
-@@ -271,13 +280,11 @@ public static function table(Table $table): Table
+@@ -271,13 +270,11 @@ public static function table(Table $table): Table
                  TextColumn::make('agent.name')->label(__('filament.property.fields.agent_id'))->sortable(),
                  TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->searchable()->sortable(),
                  TextColumn::make('deal_type')->label(__('filament.property.fields.deal_type'))->badge()->formatStateUsing(fn (\Liberu\RealEstate\Properties\Domain\DealType|string|null $state): string => $state !== null ? __('filament.property.deal_types.'.($state instanceof DealType ? $state->value : $state)) : '—'),
@@ -332,7 +349,7 @@ index d619b396..75dace1f 100644
                  TextColumn::make('year_built')->label(__('filament.property.fields.year_built'))->sortable(),
                  TextColumn::make('price_per_square_foot')->label(__('Price per sq ft'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
                  TextColumn::make('price_per_square_meter')->label(__('Price per m²'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
-@@ -287,7 +294,9 @@ public static function table(Table $table): Table
+@@ -287,7 +284,9 @@ public static function table(Table $table): Table
                  TextColumn::make('created_at')->label(__('filament.property.fields.created_at'))->dateTime()->sortable(),
              ])
              ->filters([
@@ -343,7 +360,7 @@ index d619b396..75dace1f 100644
                  SelectFilter::make('property_template_id')
                      ->label('Template')
                      ->options(fn (): array => PropertyTemplate::query()->forTeam(auth()->user()?->current_team_id ?? 0)->orderBy('name')->pluck('name', 'id')->all()),
-@@ -346,7 +355,7 @@ public static function table(Table $table): Table
+@@ -346,7 +345,7 @@ public static function table(Table $table): Table
                          TextInput::make('label')->label(__('filament.property.fields.label'))->required()->maxLength(80),
                          TextInput::make('bedrooms')->label(__('filament.property.fields.bedrooms'))->numeric()->minValue(0),
                          TextInput::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->numeric()->minValue(0),
@@ -352,7 +369,7 @@ index d619b396..75dace1f 100644
                      ])
                      ->action(fn (Property $record, array $data): mixed => app(UpsertPropertyUnit::class)->handle($record, (int) auth()->user()->current_team_id, $data)),
                  Action::make('key')
-@@ -381,6 +390,15 @@ public static function table(Table $table): Table
+@@ -381,6 +380,15 @@ public static function table(Table $table): Table
                      ->label(__('filament.property.actions.under_offer'))
                      ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::UnderOffer))
                      ->visible(fn (Property $record): bool => $record->status === PropertyStatus::Available),
@@ -368,7 +385,7 @@ index d619b396..75dace1f 100644
                  Action::make('sold')
                      ->label(__('filament.property.actions.sold'))
                      ->action(fn (Property $record): Property => app(TransitionProperty::class)->handle($record->team_id, auth()->id(), $record->getKey(), PropertyStatus::Sold))
-@@ -391,7 +409,7 @@ public static function table(Table $table): Table
+@@ -391,7 +399,7 @@ public static function table(Table $table): Table
                      ->visible(fn (Property $record): bool => in_array($record->status, [PropertyStatus::Draft, PropertyStatus::Available, PropertyStatus::UnderOffer], true)),
                  DeleteAction::make(),
              ])
@@ -377,11 +394,23 @@ index d619b396..75dace1f 100644
              ->defaultSort('created_at', 'desc');
      }
  
+diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/CreateProperty.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/CreateProperty.php
+index 36db3935..85064dd6 100644
+--- a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/CreateProperty.php
++++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/CreateProperty.php
+@@ -17,6 +17,7 @@ protected function handleRecordCreation(array $data): Model
+     {
+         $user = auth()->user();
+         abort_unless($user?->current_team_id !== null, 403);
++        $data = \App\Support\PropertyDetails::fromForm($data);   // CLARTO «Detalles»: without the empty fields
+ 
+         return app(CreatePropertyAction::class)->handle(
+             $user->current_team_id,
 diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/EditProperty.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/EditProperty.php
-index 834fa96d..d1d6c228 100644
+index 834fa96d..32ecc416 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/EditProperty.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/EditProperty.php
-@@ -13,6 +13,12 @@ final class EditProperty extends EditRecord
+@@ -13,11 +13,18 @@ final class EditProperty extends EditRecord
  {
      protected static string $resource = PropertyResource::class;
  
@@ -394,6 +423,12 @@ index 834fa96d..d1d6c228 100644
      /** @param array<string, mixed> $data */
      protected function handleRecordUpdate(Model $record, array $data): Model
      {
+         $user = auth()->user();
+         abort_unless($user?->current_team_id === $record->team_id, 403);
++        $data = \App\Support\PropertyDetails::fromForm($data, $record);   // CLARTO «Detalles»: stored without the empty fields
+ 
+         return app(UpdatePropertyAction::class)->handle(
+             $record->team_id,
 diff --git a/modules/real-estate-properties/src/Models/Property.php b/modules/real-estate-properties/src/Models/Property.php
 index 424fcd59..6669823f 100644
 --- a/modules/real-estate-properties/src/Models/Property.php
