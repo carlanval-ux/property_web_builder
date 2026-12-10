@@ -59,6 +59,9 @@ x-liberu-env: &liberu-env
   VALORACIONES_CITA_VALENCIA: ${VALORACIONES_CITA_VALENCIA:-}
   VALORACIONES_CITA_SAGUNTO: ${VALORACIONES_CITA_SAGUNTO:-}
   VALORACIONES_CITA_BELLREGUARD: ${VALORACIONES_CITA_BELLREGUARD:-}
+  # Cierre automático de leads de valoración (PR #144). Apagado salvo CIERRE_LEADS_ACTIVO=true en .env.
+  CIERRE_LEADS_ACTIVO: ${CIERRE_LEADS_ACTIVO:-false}
+  CIERRE_LEADS_MAX_DIA: ${CIERRE_LEADS_MAX_DIA:-10}
   # Modo de prueba de la nutrición por WhatsApp (solo estos móviles del equipo; vaciar tras las pruebas).
   NUTRICION_WA_PRUEBA_TELEFONOS: ${NUTRICION_WA_PRUEBA_TELEFONOS:-}
   # Enlaces públicos del informe https://<VALORACIONES_HOST>/r/{codigo} (Caddy sirve solo /r/* en ese host).
