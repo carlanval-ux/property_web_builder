@@ -76,7 +76,7 @@ index 65c24053..c9699c63 100644
 +                \App\Filament\Pages\AiSettings::class,
 +                \App\Filament\Pages\MailSettings::class,
 +                \App\Filament\Pages\WhatsAppSettings::class,
-+                \App\Filament\Pages\WhatsAppQueue::class,
++                \App\Filament\Pages\WhatsAppSentLog::class,
 +                \App\Filament\Pages\Conversations::class,
 +                \App\Filament\Pages\UserManual::class,
 +                \App\Filament\Pages\OwnerLinkingQueue::class,
