@@ -245,7 +245,7 @@ index c7ba59c2..43449575 100644
      {
          $user = auth()->user();
 diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-index d619b39..59729e1 100644
+index d619b39..01f03d4 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 @@ -5,6 +5,7 @@ declare(strict_types=1);
@@ -282,7 +282,7 @@ index d619b39..59729e1 100644
                                  ->required(),
                              Select::make('property_category_id')
                                  ->label(__('filament.property.fields.property_category_id'))
-@@ -119,6 +120,15 @@ final class PropertyResource extends Resource
+@@ -119,12 +120,21 @@ final class PropertyResource extends Resource
                                  ->nullable(),
                          ]),
                  ]),
@@ -298,6 +298,13 @@ index d619b39..59729e1 100644
                  Tab::make(__('filament.property.sections.location'))->schema([
                      Section::make(__('filament.property.sections.location'))
                          ->description(__('filament.property.sections.location_description'))
+                         ->columns(2)
+                         ->schema([
+-                            Textarea::make('address')->label(__('filament.property.fields.address'))->required()->columnSpanFull(),
++                            ...\App\Filament\PropertyDetailsTab::location(),   // CLARTO: address with Google Places + municipality in the INE's form
+                             TextInput::make('postal_code')->label(__('filament.property.fields.postal_code'))->maxLength(20),
+                             TextInput::make('country')->label(__('filament.property.fields.country'))->length(2),
+                             Select::make('region_id')->label(__('filament.property.fields.region_id'))->relationship('region', 'name')->searchable()->preload(),
 @@ -139,7 +149,6 @@ final class PropertyResource extends Resource
                      Section::make(__('filament.property.sections.description'))
                          ->columns(1)
