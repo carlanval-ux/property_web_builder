@@ -245,7 +245,7 @@ index c7ba59c2..43449575 100644
      {
          $user = auth()->user();
 diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
-index d619b39..01f03d4 100644
+index d619b39..270ba82 100644
 --- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 +++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
 @@ -5,6 +5,7 @@ declare(strict_types=1);
@@ -338,7 +338,7 @@ index d619b39..01f03d4 100644
                              TextInput::make('energy_score')->label(__('filament.property.fields.energy_score'))->numeric()->minValue(0)->maxValue(100),
                              TextInput::make('walkability_score')->label(__('filament.property.fields.walkability_score'))->numeric()->minValue(0)->maxValue(100),
                              TextInput::make('transit_score')->label(__('filament.property.fields.transit_score'))->numeric()->minValue(0)->maxValue(100),
-@@ -264,6 +262,8 @@ final class PropertyResource extends Resource
+@@ -264,20 +262,21 @@ final class PropertyResource extends Resource
                          : null),
                  TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
                  TextColumn::make('title')->label(__('filament.property.fields.title'))->searchable()->sortable()->wrap()->limit(40),
@@ -347,8 +347,9 @@ index d619b39..01f03d4 100644
                  TextColumn::make('address')->label(__('filament.property.fields.address'))->searchable()->sortable()->wrap(),
                  TextColumn::make('territory.name')->label(__('filament.property.fields.territory_id'))->sortable(),
                  TextColumn::make('region.name')->label(__('filament.property.fields.region_id'))->sortable()->toggleable(isToggledHiddenByDefault: true),
-@@ -271,13 +271,11 @@ final class PropertyResource extends Resource
+                 TextColumn::make('city.name')->label(__('filament.property.fields.city_id'))->sortable(),
                  TextColumn::make('agent.name')->label(__('filament.property.fields.agent_id'))->sortable(),
++                \App\Filament\Owners\ResponsibleUi::propertyColumn(),   // CLARTO: «Responsable» (agente, si no el del propietario, si no Susel)
                  TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->searchable()->sortable(),
                  TextColumn::make('deal_type')->label(__('filament.property.fields.deal_type'))->badge()->formatStateUsing(fn (\Liberu\RealEstate\Properties\Domain\DealType|string|null $state): string => $state !== null ? __('filament.property.deal_types.'.($state instanceof DealType ? $state->value : $state)) : '—'),
 -                TextColumn::make('status')->label(__('filament.property.fields.status'))->badge()->formatStateUsing(fn (PropertyStatus $state): string => Lang::has('filament.property.statuses.'.$state->value)
@@ -363,7 +364,7 @@ index d619b39..01f03d4 100644
                  TextColumn::make('year_built')->label(__('filament.property.fields.year_built'))->sortable(),
                  TextColumn::make('price_per_square_foot')->label(__('Price per sq ft'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
                  TextColumn::make('price_per_square_meter')->label(__('Price per m²'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
-@@ -287,7 +285,9 @@ final class PropertyResource extends Resource
+@@ -287,7 +286,10 @@ final class PropertyResource extends Resource
                  TextColumn::make('created_at')->label(__('filament.property.fields.created_at'))->dateTime()->sortable(),
              ])
              ->filters([
@@ -371,10 +372,11 @@ index d619b39..01f03d4 100644
 +                SelectFilter::make('status')->options(collect(PropertyStatus::cases())->mapWithKeys(fn (PropertyStatus $status): array => [$status->value => \App\Support\StatusLabel::property($status)])->all()),
 +                ...\App\Filament\Collaborators\PropertyOrigin::filters(),
 +                ...\App\Filament\PropertyPortals::filters(),
++                \App\Filament\Owners\ResponsibleUi::propertyFilter(),   // CLARTO: por responsable
                  SelectFilter::make('property_template_id')
                      ->label('Template')
                      ->options(fn (): array => PropertyTemplate::query()->forTeam(auth()->user()?->current_team_id ?? 0)->orderBy('name')->pluck('name', 'id')->all()),
-@@ -309,89 +309,101 @@ final class PropertyResource extends Resource
+@@ -309,89 +311,101 @@ final class PropertyResource extends Resource
                          ? $query->whereRaw('1 = 0')
                          : $query->favoritedBy(auth()->user()->current_team_id, auth()->id())),
              ])
@@ -552,7 +554,7 @@ index d619b39..01f03d4 100644
 +                ])->label('Acciones')->icon('heroicon-m-chevron-down')->button()->color('gray'),
              ])
 -            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])])
-+            ->toolbarActions([BulkActionGroup::make([...\App\Filament\PropertyPortals::bulkActions(), DeleteBulkAction::make()])])
++            ->toolbarActions([BulkActionGroup::make([...\App\Filament\PropertyPortals::bulkActions(), \App\Filament\Owners\ResponsibleUi::propertyExport(), DeleteBulkAction::make()])])
              ->defaultSort('created_at', 'desc');
      }
  
