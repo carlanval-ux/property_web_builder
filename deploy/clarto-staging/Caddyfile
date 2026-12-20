@@ -125,14 +125,25 @@
 }
 
 # ---------------------------------------------------------------------------
-# Website preview (branch under review): open without password, never indexed.
+# Website preview inmuebles-previa.clarto.es: removed 2026-12-20 (owner), it was
+# outdated. Website branches are now previewed on realestate.clarto.es.
 # ---------------------------------------------------------------------------
-{$PREVIEW_HOST} {
+
+# CLARTO Real Estate preview: never indexed. / opens the portal (/real-estate,
+# localizable as /en|/tr|/va/real-estate). inmobiliaria.clarto.es redirects here (302 while in preview).
+{$REALESTATE_HOST} {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
 	import indexing-off
 	encode zstd gzip
-	reverse_proxy web-preview:3000
+	redir / /real-estate 302
+	reverse_proxy web-realestate:3000
+}
+
+{$REALESTATE_ALIAS_HOST} {
+	import tls-{$TLS_MODE:acme}
+	header X-Robots-Tag "noindex, nofollow"
+	redir https://{$REALESTATE_HOST}{uri} 302
 }
 
 # ---------------------------------------------------------------------------

@@ -171,7 +171,8 @@ services:
 
       TLS_MODE: ${TLS_MODE:-acme}
       CATALOG_INDEXING: ${CATALOG_INDEXING:-off}
-      PREVIEW_HOST: ${PREVIEW_HOST:-inmuebles-previa.clarto.es}
+      REALESTATE_HOST: ${REALESTATE_HOST:-realestate.clarto.es}
+      REALESTATE_ALIAS_HOST: ${REALESTATE_ALIAS_HOST:-inmobiliaria.clarto.es}
       VALORACIONES_HOST: ${VALORACIONES_HOST:-valoraciones.clarto.es}
       CONECTOR_GHL_HOST: ${CONECTOR_GHL_HOST:-conector-wa.clarto.es}
     volumes:
@@ -327,6 +328,26 @@ services:
       CATALOGO_API_KEY: ${CATALOGO_API_KEY:?}
       CATALOGO_INDEXABLE: "false"
       # Valoraciones automáticas del panel, llamadas solo desde el servidor de la web.
+      VALORACIONES_API_URL: https://${LIBERU_HOST:?}/api/v1/valoraciones
+      VALORACIONES_API_KEY: ${VALORACIONES_API_KEY:?}
+
+  # CLARTO Real Estate (realestate.clarto.es): same image recipe, own branch
+  # snapshot (WEB_SLOT=web-realestate scripts/upload-web.sh), noindex.
+  web-realestate:
+    profiles: ["realestate"]
+    build:
+      context: ./web
+      additional_contexts:
+        src: ./src/web-realestate
+    image: clarto/web-realestate:${WEB_REALESTATE_REF:-none}
+    restart: unless-stopped
+    env_file:
+      - path: ./src/web-realestate/.env
+        required: false
+    environment:
+      CATALOGO_API_URL: https://${LIBERU_HOST:?}/api/v1/catalogo
+      CATALOGO_API_KEY: ${CATALOGO_API_KEY:?}
+      CATALOGO_INDEXABLE: "false"
       VALORACIONES_API_URL: https://${LIBERU_HOST:?}/api/v1/valoraciones
       VALORACIONES_API_KEY: ${VALORACIONES_API_KEY:?}
 

@@ -18,6 +18,12 @@ if [ -f "$BUNDLE_DIR/src/web/.source-ref" ]; then
   export WEB_REF
   export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}preview"
 fi
+# CLARTO Real Estate preview (realestate.clarto.es): WEB_SLOT=web-realestate scripts/upload-web.sh.
+if [ -f "$BUNDLE_DIR/src/web-realestate/.source-ref" ]; then
+  WEB_REALESTATE_REF="$(cat "$BUNDLE_DIR/src/web-realestate/.source-ref")"
+  export WEB_REALESTATE_REF
+  export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}realestate"
+fi
 
 # Watermark removal (IOPaint): the service runs only once .env sets IOPAINT_URL (e.g. http://iopaint:8080).
 if grep -Eq '^IOPAINT_URL=.+' "$BUNDLE_DIR/.env" 2>/dev/null; then
