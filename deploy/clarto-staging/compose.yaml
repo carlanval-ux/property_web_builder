@@ -350,6 +350,10 @@ services:
       CATALOGO_INDEXABLE: "false"
       VALORACIONES_API_URL: https://${LIBERU_HOST:?}/api/v1/valoraciones
       VALORACIONES_API_KEY: ${VALORACIONES_API_KEY:?}
+      # Web leads into GoHighLevel (CLARTO sub-account only: the app refuses any other
+      # location). Same token as the panel's; empty = demo mode (nothing is sent).
+      GHL_API_TOKEN: ${GHL_API_TOKEN:-}
+      GHL_LOCATION_ID: ${GHL_LOCATION_ID:-}
 
   # ------------------------------------------------------------------- PWB --
   pwb-web:

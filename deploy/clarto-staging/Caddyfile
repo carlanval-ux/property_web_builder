@@ -129,21 +129,24 @@
 # outdated. Website branches are now previewed on realestate.clarto.es.
 # ---------------------------------------------------------------------------
 
-# CLARTO Real Estate preview: never indexed. / opens the portal (/real-estate,
-# localizable as /en|/tr|/va/real-estate). inmobiliaria.clarto.es redirects here (302 while in preview).
+# CLARTO Real Estate (launched and indexed, owner 2026-12-21). / opens the portal
+# (/real-estate, localizable as /en|/tr|/va/real-estate). The app serves this host's own
+# robots/sitemap as /robots-re.txt and /sitemap-re.xml (Nitro serves public/robots.txt
+# and public/sitemap.xml, the clarto.es ones, before any host logic).
+# inmobiliaria.clarto.es redirects here permanently.
 {$REALESTATE_HOST} {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
-	import indexing-off
 	encode zstd gzip
-	redir / /real-estate 302
+	rewrite /robots.txt /robots-re.txt
+	rewrite /sitemap.xml /sitemap-re.xml
+	redir / /real-estate 301
 	reverse_proxy web-realestate:3000
 }
 
 {$REALESTATE_ALIAS_HOST} {
 	import tls-{$TLS_MODE:acme}
-	header X-Robots-Tag "noindex, nofollow"
-	redir https://{$REALESTATE_HOST}{uri} 302
+	redir https://{$REALESTATE_HOST}{uri} 301
 }
 
 # ---------------------------------------------------------------------------
