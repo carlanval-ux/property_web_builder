@@ -138,9 +138,8 @@
 	import tls-{$TLS_MODE:acme}
 	import security_headers
 	encode zstd gzip
-	rewrite /robots.txt /robots-re.txt
-	rewrite /sitemap.xml /sitemap-re.xml
-	redir / /real-estate 301
+	@seo_re path /robots.txt /sitemap*.xml /llms*.txt
+	rewrite @seo_re /__re{path}
 	reverse_proxy web-realestate:3000
 }
 

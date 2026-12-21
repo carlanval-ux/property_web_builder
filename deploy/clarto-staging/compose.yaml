@@ -166,6 +166,7 @@ services:
     image: caddy:2.10.2-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
+    networks: [default, portal]
     environment:
       LIBERU_HOST: ${LIBERU_HOST:?}
 
@@ -335,6 +336,9 @@ services:
   # snapshot (WEB_SLOT=web-realestate scripts/upload-web.sh), noindex.
   web-realestate:
     profiles: ["realestate"]
+    networks: [portal]  # aislado de Liberu (D-010, doc 17)
+    mem_limit: 1g
+    cpus: 1.5
     build:
       context: ./web
       additional_contexts:
@@ -348,6 +352,8 @@ services:
       CATALOGO_API_URL: https://${LIBERU_HOST:?}/api/v1/catalogo
       CATALOGO_API_KEY: ${CATALOGO_API_KEY:?}
       CATALOGO_INDEXABLE: "false"
+      RE_INDEXABLE: "true"          # D-012: activación SEO explícita (doc 15)
+      RE_REDIRECTS_ACTIVE: "true"
       VALORACIONES_API_URL: https://${LIBERU_HOST:?}/api/v1/valoraciones
       VALORACIONES_API_KEY: ${VALORACIONES_API_KEY:?}
       # Web leads into GoHighLevel (CLARTO sub-account only: the app refuses any other
@@ -436,6 +442,7 @@ services:
 
 networks:
   default: {}
+  portal: {}
   marcas-agua:
     internal: true   # sin salida a internet: ninguna foto sale del servidor
   voz:
