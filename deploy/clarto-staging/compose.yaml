@@ -127,6 +127,7 @@ x-liberu-env: &liberu-env
   SEED_ADMIN_PASSWORD: ${LIBERU_ADMIN_PASSWORD:?}
   # Read-only catalog API for the website (clarto.es/inmuebles), server-to-server.
   CATALOGO_API_KEY: ${CATALOGO_API_KEY:?}
+  CATALOGO_API_KEY_ANTERIOR: ${CATALOGO_API_KEY_ANTERIOR:-}   # solo durante una rotación (scripts/rotar-catalogo.sh)
   CATALOGO_MODO_PRUEBAS: ${CATALOGO_MODO_PRUEBAS:-true}
   CATALOGO_PRECISION_UBICACION: ${CATALOGO_PRECISION_UBICACION:-aproximada}
   # Valoraciones automáticas (clarto.es/inmuebles/valoraciones → panel), server-to-server. Proveedores comerciales apagados (off) por defecto.
