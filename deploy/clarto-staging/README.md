@@ -163,6 +163,20 @@ Inventario completo con versiones: [`MODULOS.md`](MODULOS.md). Resumen: el fork 
 `composer.lock` que el proyecto oficial; los 78 módulos inmobiliarios (portales incluidos) están instalados y
 cargados. «Modules» aparece vacío porque solo lista módulos `feature` y los oficiales son todos «infraestructura».
 
+## Rotar la clave del catálogo
+
+`CATALOGO_API_KEY` la usan el panel (valida), los portales (`web-realestate`) y clarto.es (Lovable). Durante la rotación valen dos claves, así que el catálogo no se corta.
+
+1. `scripts/rotar-catalogo.sh`: crea la nueva y la aplica al panel y a los portales. La anterior sigue valiendo.
+2. Ponerla en Lovable (secreto `CATALOGO_API_KEY`) y publicar. Se copia al portapapeles sin verla, desde el PowerShell de quien tenga acceso:
+   `ssh <usuario>@<servidor> "sed -n 's/^CATALOGO_API_KEY=//p' <ruta>/.env" | Set-Clipboard`
+3. Comprobar que `clarto.es/inmuebles` lista los inmuebles.
+4. `scripts/rotar-catalogo.sh --revocar`: la anterior deja de valer y el script lo comprueba (HTTP 401).
+
+`--estado` dice qué claves acepta la API, sin mostrarlas.
+
+**Nunca** volcar el entorno de un contenedor (`docker inspect` sin filtro, `docker exec … env`, `compose config`) ni el `.env`: imprimen todas las claves. Así se expuso esta. Para saber si una variable existe: `docker exec <contenedor> sh -c 'test -n "$NOMBRE" && echo sí'`.
+
 ## Copias de seguridad
 
 Política acordada: **backup automático del VPS de OVH** (diario, 18:40 UTC; la opción estándar guarda la última
