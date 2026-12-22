@@ -6,7 +6,7 @@
 FROM oven/bun:1.4.2 AS build
 WORKDIR /app
 COPY --from=src . .
-ENV CI=1 NITRO_PRESET=node-server VITE_SITE_URL=https://clarto.es
+ENV CI=1 NITRO_PRESET=node-server VITE_SITE_URL=https://clarto.es VITE_PLANES_GESTORIA=1
 RUN bun install --frozen-lockfile && bun run build
 
 FROM node:22.18-bookworm-slim

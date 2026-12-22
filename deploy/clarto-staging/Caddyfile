@@ -148,6 +148,36 @@
 	redir https://{$REALESTATE_HOST}{uri} 301
 }
 
+# CLARTO Gestoría and CLARTO Legal & Business (owner 2026-12-22): same app and container as
+# Real Estate, the portal is chosen by Host. Not indexed: noindex also forced here (deferred «>»).
+# robots/sitemap/llms go to the app, not to the clarto.es static files.
+(portal-oculto) {
+	import tls-{$TLS_MODE:acme}
+	import security_headers
+	header >X-Robots-Tag "noindex, follow"
+	encode zstd gzip
+	@seo path /robots.txt /sitemap*.xml /llms*.txt
+	rewrite @seo {args[0]}{path}
+	reverse_proxy web-realestate:3000
+}
+
+{$GESTORIA_HOST:gestoria.clarto.es} {
+	import portal-oculto /__ge
+}
+
+{$LEGAL_HOST:legal.clarto.es} {
+	import portal-oculto /__lb
+}
+
+# English trade name of Gestoría: the app answers 301 to gestoria.clarto.es/en/…
+{$ADVISORY_HOST:advisory.clarto.es} {
+	import tls-{$TLS_MODE:acme}
+	import security_headers
+	@seo path /robots.txt /sitemap*.xml /llms*.txt
+	redir @seo https://{$GESTORIA_HOST:gestoria.clarto.es}{uri} 301
+	reverse_proxy web-realestate:3000
+}
+
 # ---------------------------------------------------------------------------
 # The PropertyWebBuilder catalog host (inmuebles.clarto.es) is paused: the
 # public catalog is served by the CLARTO website at clarto.es/inmuebles, fed by
