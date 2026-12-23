@@ -150,7 +150,7 @@
 
 # CLARTO Gestoría and CLARTO Legal & Business (owner 2026-12-22): same app and container as
 # Real Estate, the portal is chosen by Host. Gestoría is indexed since 2026-12-23 (owner): the app decides page by page
-# (GE_INDEXABLE). Legal is not: noindex also forced in its host (deferred «>»).
+# (GE_INDEXABLE), and so does Legal since 2026-12-23 (LB_INDEXABLE, only the open batches of its SEO transition).
 # robots/sitemap/llms go to the app, not to the clarto.es static files.
 (portal) {
 	import tls-{$TLS_MODE:acme}
@@ -166,7 +166,6 @@
 }
 
 {$LEGAL_HOST:legal.clarto.es} {
-	header >X-Robots-Tag "noindex, follow"
 	import portal /__lb
 }
 
