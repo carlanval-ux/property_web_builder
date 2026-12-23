@@ -187,6 +187,30 @@ sudo scripts/backup.sh          # SQLite (VACUUM INTO) + volumen de ficheros + .
 sudo scripts/restore-test.sh    # restaura en un proyecto aislado, aplica migraciones y compara recuentos
 ```
 
+## Publicar los portales y retención de versiones
+
+Real Estate, Gestoría y Legal salen de una sola imagen (`clarto/web-realestate:<commit>`). Con el código nuevo en
+`src/web-realestate` (el anterior, renombrado a `src/web-realestate.prev-<7 del commit>`):
+
+```bash
+scripts/compose.sh build web-realestate && scripts/publicar-portales.sh
+```
+
+El script pone la versión en marcha y comprueba los tres portales. Si algo falla, repone la anterior y no borra nada. Si
+va bien, **conserva la versión en producción y las dos anteriores** (imagen y código) y borra las más antiguas y la caché
+de compilación de la web. Solo borra versiones anotadas en `state/portales-versiones.txt`: una imagen que otra sesión
+esté preparando no consta y no se toca. Nunca toca volúmenes, bases de datos, ficheros subidos, certificados ni secretos.
+El espacio antes y después queda en `state/portales-limpieza.log`. Prueba sin tocar nada: `scripts/prueba-publicar-portales.sh`.
+
+Volver a una versión conservada:
+
+```bash
+mv src/web-realestate "src/web-realestate.prev-$(cut -c1-7 src/web-realestate/.source-ref)"
+mv src/web-realestate.prev-<7 del commit> src/web-realestate && scripts/publicar-portales.sh
+```
+
+Para una más antigua, volver a subir su commit desde GitHub y compilar.
+
 ## Volver atrás (rollback)
 
 1. `git revert` del commit que cambió `versions.env` (o fijar el `LIBERU_REF` anterior) y `git push`.
