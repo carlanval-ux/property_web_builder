@@ -149,12 +149,12 @@
 }
 
 # CLARTO Gestoría and CLARTO Legal & Business (owner 2026-12-22): same app and container as
-# Real Estate, the portal is chosen by Host. Not indexed: noindex also forced here (deferred «>»).
+# Real Estate, the portal is chosen by Host. Gestoría is indexed since 2026-12-23 (owner): the app decides page by page
+# (GE_INDEXABLE). Legal is not: noindex also forced in its host (deferred «>»).
 # robots/sitemap/llms go to the app, not to the clarto.es static files.
-(portal-oculto) {
+(portal) {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
-	header >X-Robots-Tag "noindex, follow"
 	encode zstd gzip
 	@seo path /robots.txt /sitemap*.xml /llms*.txt
 	rewrite @seo {args[0]}{path}
@@ -162,11 +162,12 @@
 }
 
 {$GESTORIA_HOST:gestoria.clarto.es} {
-	import portal-oculto /__ge
+	import portal /__ge
 }
 
 {$LEGAL_HOST:legal.clarto.es} {
-	import portal-oculto /__lb
+	header >X-Robots-Tag "noindex, follow"
+	import portal /__lb
 }
 
 # English trade name of Gestoría: the app answers 301 to gestoria.clarto.es/en/…
