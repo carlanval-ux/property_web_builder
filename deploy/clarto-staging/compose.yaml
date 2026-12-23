@@ -356,6 +356,7 @@ services:
       RE_INDEXABLE: "true"          # D-012: activación SEO explícita (doc 15)
       RE_REDIRECTS_ACTIVE: "true"
       GE_INDEXABLE: "true"          # Gestoría abierta a Google (OWNER 2026-12-23); sin ella vuelve a noindex
+      LB_INDEXABLE: "true"          # Legal: solo los lotes abiertos (LB_APERTURA); sin ella vuelve a noindex
       VALORACIONES_API_URL: https://${LIBERU_HOST:?}/api/v1/valoraciones
       VALORACIONES_API_KEY: ${VALORACIONES_API_KEY:?}
       # Web leads into GoHighLevel (CLARTO sub-account only: the app refuses any other
