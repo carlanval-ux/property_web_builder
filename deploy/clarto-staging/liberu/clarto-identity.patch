@@ -669,3 +669,113 @@ index be444254..be0c32f6 100644
 +  <title>CLARTO</title>
    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M8 23 24 9l16 14v16H8zM18 39V27h12v12M5 23h38"/>
  </svg>
+diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
+index 270ba826..2ea79796 100644
+--- a/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
++++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource.php
+@@ -238,7 +238,8 @@ public static function form(Schema $schema): Schema
+ 
+     public static function table(Table $table): Table
+     {
+-        return $table
++        // CLARTO: every column can be shown, hidden and moved; «Filtros» and «Columnas» as named buttons (App\Filament\PropertyListTable).
++        return \App\Filament\PropertyListTable::configure($table
+             ->modifyQueryUsing(function (Builder $query): Builder {
+                 $teamId = auth()->user()?->current_team_id;
+ 
+@@ -256,12 +257,13 @@ public static function table(Table $table): Table
+                 return $teamId === null ? $query->whereRaw('1 = 0') : $query->forTeam($teamId);
+             })
+             ->columns([
+-                ImageColumn::make('photo')->label(__('filament.media_document.fields.photo'))
++                ImageColumn::make('photo')->label(__('filament.media_document.kinds.photo'))
+                     ->state(fn (Property $record): ?string => class_exists(MediaDocument::class)
+                         ? (new MediaDocument(['path' => $record->getAttribute('property_photo_path'), 'metadata' => json_decode($record->getAttribute('property_photo_metadata') ?? 'null', true)]))->publicUrl()
+                         : null),
+-                TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
++                TextColumn::make('reference')->label(__('filament.property.fields.reference'))->state(fn (Property $record): string => $record->reference())->searchable(query: fn (Builder $query, string $search): Builder => \App\Filament\PropertyListTable::searchReference($query, $search))->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction)),
+                 TextColumn::make('title')->label(__('filament.property.fields.title'))->searchable()->sortable()->wrap()->limit(40),
++                \App\Filament\PropertyListTable::tagsColumn(),
+                 \App\Filament\Collaborators\PropertyOrigin::column(),
+                 \App\Filament\PropertyPortals::column(),
+                 TextColumn::make('address')->label(__('filament.property.fields.address'))->searchable()->sortable()->wrap(),
+@@ -270,7 +272,7 @@ public static function table(Table $table): Table
+                 TextColumn::make('city.name')->label(__('filament.property.fields.city_id'))->sortable(),
+                 TextColumn::make('agent.name')->label(__('filament.property.fields.agent_id'))->sortable(),
+                 \App\Filament\Owners\ResponsibleUi::propertyColumn(),   // CLARTO: «Responsable» (agente, si no el del propietario, si no Susel)
+-                TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->searchable()->sortable(),
++                TextColumn::make('property_type')->label(__('filament.property.fields.property_type'))->formatStateUsing(fn (string $state): string => \App\Support\StatusLabel::propertyType($state, Property::TYPES[$state] ?? $state))->searchable(query: fn (Builder $query, string $search): Builder => \App\Filament\PropertyListTable::searchType($query, $search))->sortable(),
+                 TextColumn::make('deal_type')->label(__('filament.property.fields.deal_type'))->badge()->formatStateUsing(fn (\Liberu\RealEstate\Properties\Domain\DealType|string|null $state): string => $state !== null ? __('filament.property.deal_types.'.($state instanceof DealType ? $state->value : $state)) : '—'),
+                 TextColumn::make('status')->label(__('filament.property.fields.status'))->badge()->formatStateUsing(fn (PropertyStatus $state): string => \App\Support\StatusLabel::property($state)),
+                 TextColumn::make('price')->label(__('filament.property.fields.price'))->numeric()->sortable(),
+@@ -278,27 +280,29 @@ public static function table(Table $table): Table
+                 TextColumn::make('bathrooms')->label(__('filament.property.fields.bathrooms'))->sortable(),
+                 TextColumn::make('area_sqft')->label('Superficie (m²)')->sortable(),
+                 TextColumn::make('year_built')->label(__('filament.property.fields.year_built'))->sortable(),
+-                TextColumn::make('price_per_square_foot')->label(__('Price per sq ft'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
+-                TextColumn::make('price_per_square_meter')->label(__('Price per m²'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
++                TextColumn::make('price_per_square_foot')->label(__('inmuebles.precio_pie'))->state(fn (Property $record): ?float => $record->pricePerSquareFoot())->numeric(decimalPlaces: 2),
++                TextColumn::make('price_per_square_meter')->label(__('inmuebles.precio_m2'))->state(fn (Property $record): ?float => $record->pricePerSquareMeter())->numeric(decimalPlaces: 2),
+                 TextColumn::make('days_listed')->label(__('filament.property.fields.days_listed'))->state(fn (Property $record): ?int => $record->daysListed())->numeric(),
+                 TextColumn::make('views_count')->label(__('filament.property.fields.views_count'))->numeric()->sortable(),
+-                TextColumn::make('floor_plan_image')->label(__('filament.property.fields.floor_plan_image'))->formatStateUsing(fn (?string $state): string => filled($state) ? __('Uploaded') : __('Not uploaded')),
++                TextColumn::make('floor_plan_image')->label(__('filament.property.fields.floor_plan_image'))->formatStateUsing(fn (?string $state): string => filled($state) ? __('inmuebles.plano_subido') : __('inmuebles.plano_no_subido')),
+                 TextColumn::make('created_at')->label(__('filament.property.fields.created_at'))->dateTime()->sortable(),
++                ...\App\Filament\PropertyListTable::extraColumns(),
+             ])
+             ->filters([
+-                SelectFilter::make('status')->options(collect(PropertyStatus::cases())->mapWithKeys(fn (PropertyStatus $status): array => [$status->value => \App\Support\StatusLabel::property($status)])->all()),
++                ...\App\Filament\PropertyListTable::filters(),
++                SelectFilter::make('status')->label(__('filament.property.fields.status'))->multiple()->options(collect(PropertyStatus::cases())->mapWithKeys(fn (PropertyStatus $status): array => [$status->value => \App\Support\StatusLabel::property($status)])->all()),
+                 ...\App\Filament\Collaborators\PropertyOrigin::filters(),
+                 ...\App\Filament\PropertyPortals::filters(),
+                 \App\Filament\Owners\ResponsibleUi::propertyFilter(),   // CLARTO: por responsable
+                 SelectFilter::make('property_template_id')
+-                    ->label('Template')
++                    ->label(__('Template'))
+                     ->options(fn (): array => PropertyTemplate::query()->forTeam(auth()->user()?->current_team_id ?? 0)->orderBy('name')->pluck('name', 'id')->all()),
+-                Filter::make('minimum_scores')
++                Filter::make('minimum_scores')->label(__('inmuebles.puntuaciones'))
+                     ->form([
+-                        TextInput::make('energy_score')->numeric()->minValue(0)->maxValue(100),
+-                        TextInput::make('walkability_score')->numeric()->minValue(0)->maxValue(100),
+-                        TextInput::make('transit_score')->numeric()->minValue(0)->maxValue(100),
+-                        TextInput::make('bike_score')->numeric()->minValue(0)->maxValue(100),
++                        TextInput::make('energy_score')->label(__('filament.property.fields.energy_score'))->numeric()->minValue(0)->maxValue(100),
++                        TextInput::make('walkability_score')->label(__('filament.property.fields.walkability_score'))->numeric()->minValue(0)->maxValue(100),
++                        TextInput::make('transit_score')->label(__('filament.property.fields.transit_score'))->numeric()->minValue(0)->maxValue(100),
++                        TextInput::make('bike_score')->label(__('filament.property.fields.bike_score'))->numeric()->minValue(0)->maxValue(100),
+                     ])
+                     ->query(fn (Builder $query, array $data): Builder => $query
+                         ->minEnergyScore($data['energy_score'] ?? null)
+@@ -306,7 +310,7 @@ public static function table(Table $table): Table
+                         ->transitScore($data['transit_score'] ?? null)
+                         ->bikeScore($data['bike_score'] ?? null)),
+                 Filter::make('favorites_only')
+-                    ->label('My favorites')
++                    ->label(__('inmuebles.favoritos'))
+                     ->query(fn (Builder $query): Builder => auth()->user()?->current_team_id === null
+                         ? $query->whereRaw('1 = 0')
+                         : $query->favoritedBy(auth()->user()->current_team_id, auth()->id())),
+@@ -406,7 +410,7 @@ public static function table(Table $table): Table
+                 ])->label('Acciones')->icon('heroicon-m-chevron-down')->button()->color('gray'),
+             ])
+             ->toolbarActions([BulkActionGroup::make([...\App\Filament\PropertyPortals::bulkActions(), \App\Filament\Owners\ResponsibleUi::propertyExport(), DeleteBulkAction::make()])])
+-            ->defaultSort('created_at', 'desc');
++            ->defaultSort('created_at', 'desc'));
+     }
+ 
+     public static function getEloquentQuery(): Builder
+diff --git a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/ListProperties.php b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/ListProperties.php
+index a75cd715..56d37f79 100644
+--- a/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/ListProperties.php
++++ b/modules/real-estate-properties-filament/src/Resources/PropertyResource/Pages/ListProperties.php
+@@ -10,6 +10,8 @@
+ 
+ final class ListProperties extends ListRecords
+ {
++    use \App\Filament\Concerns\RemembersTableColumns;   // CLARTO: each person's columns and their order
++
+     protected static string $resource = PropertyResource::class;
+ 
+     protected function getHeaderActions(): array
