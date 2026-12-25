@@ -13,7 +13,8 @@ src="$(cd "$src" && pwd -P)"
 TEST_PROJECT=clarto-restoretest
 
 t() { docker compose -p "$TEST_PROJECT" --env-file "$BUNDLE_DIR/.env.restoretest" -f "$BUNDLE_DIR/compose.yaml" "$@"; }
-cleanup() { t down -v --remove-orphans > /dev/null 2>&1 || true; rm -f "$BUNDLE_DIR/.env.restoretest"; }
+# restore.sh creates this volume outside compose, so «down -v» leaves it behind (a copy of the panel's data)
+cleanup() { t down -v --remove-orphans > /dev/null 2>&1 || true; docker volume rm -f "${TEST_PROJECT}_liberu_storage" > /dev/null 2>&1 || true; rm -f "$BUNDLE_DIR/.env.restoretest"; }
 trap cleanup EXIT
 
 COMPOSE_PROJECT="$TEST_PROJECT" "$BUNDLE_DIR/scripts/restore.sh" "$src" --yes --scratch
