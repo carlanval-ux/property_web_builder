@@ -38,8 +38,9 @@ sudo scripts/install-host.sh "$USER"     # ufw 22/80/443, logs de Docker, actual
 scripts/init-env.sh --liberu-host panel.clarto.es --pwb-host inmuebles.clarto.es   # .env y secrets/ (no se versionan)
 scripts/deploy.sh                        # build + migraciones + semillas + identidad + arranque
 
-# Actualizar
+# Actualizar (compila solo la imagen del panel; las imágenes que aún no existan se construyen al arrancar)
 git pull && scripts/deploy.sh
+scripts/deploy.sh voz                    # además recompila ese servicio (tras cambiar su Dockerfile)
 
 # Web para la vista previa (desde un equipo con acceso al repositorio privado de la web)
 scripts/upload-web.sh ../web feat/catalogo-inmuebles clarto-staging

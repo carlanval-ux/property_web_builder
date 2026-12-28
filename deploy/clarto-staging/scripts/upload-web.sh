@@ -8,7 +8,7 @@
 #   WEB_SLOT=web-realestate scripts/upload-web.sh ../../../web feat/realestate-fotoinmueble
 #
 # The exported tree lands in deploy/clarto-staging/src/web with .source-ref = commit SHA;
-# then run scripts/deploy.sh --no-build=false (or scripts/compose.sh build web-preview && up -d).
+# then run scripts/deploy.sh (or scripts/compose.sh build web-preview && up -d).
 set -euo pipefail
 repo="${1:?usage: upload-web.sh <website-clone> [ref] [ssh-target]}"
 ref="${2:-HEAD}"
