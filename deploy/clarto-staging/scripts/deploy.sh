@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Build and (re)deploy CLARTO staging from the pinned sources. Safe to re-run.
 #
-#   scripts/deploy.sh            # full deploy
-#   scripts/deploy.sh --no-build # reuse already-built images
+#   scripts/deploy.sh             # full deploy; builds only the panel image
+#   scripts/deploy.sh iopaint voz # also rebuilds those services (after changing their Dockerfile)
+#   scripts/deploy.sh --no-build  # reuse already-built images
+# Images that do not exist yet are built by `up`. Rebuilding iopaint needs ~14 GB: it once took the disk to 98 %.
 source "$(dirname "$0")/lib.sh"
 require_env_file
 
@@ -14,7 +16,7 @@ log "PWB ref ${PWB_REF}  |  Liberu ref ${LIBERU_REF}"
 
 if [ "$BUILD" = 1 ]; then
   log "building images"
-  dc build --pull
+  dc build --pull liberu-app "$@"
 fi
 
 log "starting shared services"
