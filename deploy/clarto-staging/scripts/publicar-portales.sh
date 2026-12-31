@@ -11,7 +11,7 @@ require_env_file
 
 IMAGEN=clarto/web-realestate
 REGISTRO="$BUNDLE_DIR/state/portales-versiones.txt"
-PORTALES="${PORTALES:-https://realestate.clarto.es https://gestoria.clarto.es https://legal.clarto.es}"
+PORTALES="${PORTALES:-https://realestate.clarto.es https://gestoria.clarto.es https://legal.clarto.es https://seguros.clarto.es}"
 RETENER=3
 
 exec 9>"$BUNDLE_DIR/state/portales.lock"
@@ -23,7 +23,7 @@ levantar() { dc up -d --no-deps --no-build web-realestate; }
 verificar() { # en subproceso: wait_healthy termina el script si falla
   (wait_healthy web-realestate 120) || return 1
   local p r codigo
-  for p in $PORTALES; do for r in / /equipo /contacto; do
+  for p in $PORTALES; do for r in $(case "$p" in *seguros.*) echo "/ /privacidad /hogar" ;; *) echo "/ /equipo /contacto" ;; esac); do
     codigo="$(curl -s -o /dev/null --max-time 20 --retry 2 -w '%{http_code}' "$p$r")" || true
     [ "$codigo" = 200 ] || { log "FALLA $p$r: $codigo"; return 1; }
   done; done

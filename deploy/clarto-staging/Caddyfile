@@ -178,6 +178,21 @@
 	reverse_proxy web-realestate:3000
 }
 
+# CLARTO Seguros (OWNER 2026-12-31): mismo contenedor, portal por Host. Cerrado a Google hasta SG_INDEXABLE=true
+# (la app emite noindex por página; robots/sitemap salen del código, que sirve /__sg/*).
+{$SEGUROS_HOST:seguros.clarto.es} {
+	import portal /__sg
+}
+
+# Alias en inglés: la app responde 301 a seguros.clarto.es/en/…
+{$INSURANCE_HOST:insurance.clarto.es} {
+	import tls-{$TLS_MODE:acme}
+	import security_headers
+	@seo path /robots.txt /sitemap*.xml /llms*.txt
+	redir @seo https://{$SEGUROS_HOST:seguros.clarto.es}{uri} 301
+	reverse_proxy web-realestate:3000
+}
+
 # ---------------------------------------------------------------------------
 # The PropertyWebBuilder catalog host (inmuebles.clarto.es) is paused: the
 # public catalog is served by the CLARTO website at clarto.es/inmuebles, fed by
