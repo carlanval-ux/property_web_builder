@@ -1,0 +1,27 @@
+name: Seguridad
+# Escaneo de secretos en las confirmaciones de cada PR (gitleaks, MIT, gratuito; binario con sha256 fijado).
+# No revisa el historial heredado del proyecto original; solo lo nuevo de la PR.
+on:
+  pull_request:
+    branches: [master, develop]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: Instalar gitleaks 8.30.1 (sha256 verificado)
+        run: |
+          curl -sSfL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gl.tgz" | sha256sum -c -
+          mkdir gl && tar -xzf gl.tgz -C gl gitleaks
+      - name: Escanear commits de la PR (valores ocultos)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: ./gl/gitleaks git --redact --no-banner --exit-code 1 --log-opts="$BASE..HEAD"

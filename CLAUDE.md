@@ -200,3 +200,11 @@ This is a multi-tenant application where each website is a tenant. Always:
 - Scope queries to `current_website` or `Pwb::Current.website`
 - Use `website_id` foreign keys for tenant-scoped models
 - Test cross-tenant isolation in specs
+
+## Seguridad (obligatorio)
+Este repositorio es **público**: todo commit, issue y PR lo ve cualquiera.
+- Nunca versionar secretos, claves, `master.key`, `.env`, volcados de BD ni datos de clientes; las credenciales de Rails van en `config/credentials*.yml.enc` y la clave fuera del repo. Si se filtra algo, se rota (borrarlo del historial no basta).
+- Formularios y endpoints públicos: verificación anti-bot en servidor, límite de solicitudes persistente, validación de parámetros fuertes, honeypot e idempotencia; ningún efecto secundario (BD, correo, integraciones) tras un bloqueo; IP del cliente solo de proxies de confianza.
+- Workflows con `permissions` mínimos y acciones fijadas por SHA; sin `pull_request_target`.
+- Dependencias: `bundle audit`/`npm audit` sin altas antes de fusionar; Dependabot agrupado.
+- No reutilizar aquí credenciales del VPS ni de otros proyectos.
