@@ -1,0 +1,24 @@
+# Actualizaciones gratuitas y agrupadas: un PR minor/patch y otro de majors por ecosistema.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      bundler-menores-y-parches: { update-types: [minor, patch] }
+      bundler-mayores: { update-types: [major] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      npm-menores-y-parches: { update-types: [minor, patch] }
+      npm-mayores: { update-types: [major] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 2
+    groups:
+      actions-menores-y-parches: { update-types: [minor, patch] }
+      actions-mayores: { update-types: [major] }
