@@ -168,12 +168,6 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     networks: [default, portal]
-    # CLARTO-SECURITY-001 (S2): solo la capacidad de abrir 80/443; sin escalada.
-    cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE]
-    security_opt: ["no-new-privileges:true"]
-    mem_limit: 512m
-    pids_limit: 512
     environment:
       LIBERU_HOST: ${LIBERU_HOST:?}
 
@@ -195,10 +189,6 @@ services:
   mailpit:
     image: axllent/mailpit:v1.27.10
     restart: unless-stopped
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    mem_limit: 256m
-    pids_limit: 256
     environment:
       MP_WEBROOT: buzon
       MP_DATABASE: /data/mailpit.db
@@ -217,9 +207,6 @@ services:
     image: clarto/liberu:${LIBERU_REF:?}
     restart: unless-stopped
     environment: *liberu-env
-    networks: [default, datos]
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 512
     volumes:
       - liberu_storage:/var/www/html/storage/app
     depends_on:
@@ -239,9 +226,7 @@ services:
     environment: *liberu-env
     volumes:
       - liberu_storage:/var/www/html/storage/app
-    networks: [default, marcas-agua, voz, datos]
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 512
+    networks: [default, marcas-agua, voz]
     depends_on:
       liberu-app: { condition: service_healthy }
 
@@ -249,9 +234,6 @@ services:
     image: clarto/liberu:${LIBERU_REF:?}
     restart: unless-stopped
     command: ["php", "artisan", "schedule:work"]
-    networks: [default, datos]
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 256
     environment: *liberu-env
     volumes:
       - liberu_storage:/var/www/html/storage/app
@@ -264,9 +246,6 @@ services:
   waha:
     image: devlikeapro/waha:gows-2026.10.1@sha256:1f7faeb0227ad5edb5711f7058bfce807ea65e5f92234af0778e4db140f6eb46
     restart: unless-stopped
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 512
-    mem_limit: 1g
     environment:
       TZ: Europe/Madrid
       WAHA_API_KEY: ${WAHA_API_KEY:?}
@@ -361,9 +340,6 @@ services:
     networks: [portal]  # aislado de Liberu (D-010, doc 17)
     mem_limit: 1g
     cpus: 1.5
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 512
     build:
       context: ./web
       additional_contexts:
@@ -392,7 +368,6 @@ services:
   # ------------------------------------------------------------------- PWB --
   pwb-web:
     profiles: ["pwb"]  # PropertyWebBuilder paused: catalog lives in clarto.es/inmuebles
-    networks: [default, datos]
     build:
       context: ../..
       dockerfile: deploy/clarto-staging/pwb/Dockerfile
@@ -409,7 +384,6 @@ services:
 
   pwb-worker:
     profiles: ["pwb"]  # PropertyWebBuilder paused: catalog lives in clarto.es/inmuebles
-    networks: [default, datos]
     image: clarto/pwb:${PWB_REF:?}
     restart: unless-stopped
     command: ["bundle", "exec", "bin/jobs"]
@@ -423,7 +397,6 @@ services:
   # Liberu -> PWB catalog sync, keyed by property reference (idempotent).
   pwb-sync:
     profiles: ["pwb"]  # PropertyWebBuilder paused: catalog lives in clarto.es/inmuebles
-    networks: [default, datos]
     image: clarto/pwb:${PWB_REF:?}
     restart: unless-stopped
     command:
@@ -447,14 +420,6 @@ services:
     image: redis:7.4.5-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
-    # Red propia e interna: solo Liberu (y PWB si se reactiva) alcanzan Redis, no Caddy,
-    # WAHA ni Mailpit. Sin contraseña (sin secreto nuevo que rotar); el aislamiento es la barrera.
-    networks: [datos]
-    cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID]   # el entrypoint de la imagen arregla /data y baja a «redis»
-    security_opt: ["no-new-privileges:true"]
-    mem_limit: 384m
-    pids_limit: 128
     volumes:
       - redis_data:/data
     healthcheck:
@@ -482,8 +447,6 @@ services:
 networks:
   default: {}
   portal: {}
-  datos:
-    internal: true   # Redis: sin salida a internet ni acceso desde Caddy
   marcas-agua:
     internal: true   # sin salida a internet: ninguna foto sale del servidor
   voz:
