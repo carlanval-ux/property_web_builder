@@ -30,6 +30,33 @@
 	tls internal
 }
 
+(acceso) {
+	# CLARTO-SECURITY-001 (S2): registro mínimo para ver POST reales. Solo fecha, método, host, ruta SIN query,
+	# estado, duración y tamaño. Sin IP, cabeceras, cookies ni cuerpo. Rotación: 10 MiB, 3 ficheros, 72 h.
+	log {
+		output file /var/log/caddy/acceso.log {
+			roll_size 10MiB
+			roll_keep 3
+			roll_keep_for 72h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>tls delete
+				request>proto delete
+				request>uri regexp \?.* ""
+				resp_headers delete
+				user_id delete
+				bytes_read delete
+			}
+		}
+	}
+}
+
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -42,6 +69,7 @@
 		-X-Runtime
 		-X-Request-Id
 	}
+	import acceso
 }
 
 # IP del cliente para las apps (límite de envíos de formularios, Turnstile, auditoría).
