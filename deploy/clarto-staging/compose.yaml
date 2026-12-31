@@ -451,7 +451,7 @@ services:
     # WAHA ni Mailpit. Sin contraseña (sin secreto nuevo que rotar); el aislamiento es la barrera.
     networks: [datos]
     cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID]   # el entrypoint de la imagen arregla /data y baja a «redis»
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]   # el entrypoint de la imagen arregla /data y baja a «redis»
     security_opt: ["no-new-privileges:true"]
     mem_limit: 384m
     pids_limit: 128
