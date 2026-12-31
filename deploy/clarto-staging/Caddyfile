@@ -7,6 +7,19 @@
 {
 	servers {
 		protocols h1 h2
+		# CLARTO-SECURITY-001 (S2): sin timeouts un cliente lento retiene conexiones indefinidamente.
+		timeouts {
+			read_header 10s
+			read_body   2m
+			write       5m
+			idle        2m
+		}
+		# IP real del cliente. Solo se hace caso a CF-Connecting-IP si la conexión TCP
+		# viene de un rango de Cloudflare; desde cualquier otra IP esa cabecera se ignora
+		# (no es manipulable). Hoy, con el origen directo, {client_ip} es la IP TCP.
+		# Rangos de https://www.cloudflare.com/ips (revisar con scripts/cloudflare-ips.sh).
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
 	}
 }
 
@@ -22,10 +35,26 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		?X-Frame-Options SAMEORIGIN
+		?Permissions-Policy "camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
 		-Server
 		-X-Powered-By
 		-X-Runtime
 		-X-Request-Id
+	}
+}
+
+# IP del cliente para las apps (límite de envíos de formularios, Turnstile, auditoría).
+# `header_up` SUSTITUYE lo que envíe el cliente: esta cabecera solo la escribe Caddy.
+# Las apps deben leer X-Clarto-Client-IP y no X-Forwarded-For ni CF-Connecting-IP.
+(client_ip) {
+	header_up X-Clarto-Client-IP {client_ip}
+}
+
+# Peticiones pequeñas: los portales públicos solo reciben JSON de formularios.
+(body_small) {
+	request_body {
+		max_size 1MB
 	}
 }
 
@@ -78,7 +107,9 @@
 	}
 
 	handle {
-		reverse_proxy liberu-app:80
+		reverse_proxy liberu-app:80 {
+			import client_ip
+		}
 	}
 }
 
@@ -137,10 +168,13 @@
 {$REALESTATE_HOST} {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
+	import body_small
 	encode zstd gzip
 	@seo_re path /robots.txt /sitemap*.xml /llms*.txt
 	rewrite @seo_re /__re{path}
-	reverse_proxy web-realestate:3000
+	reverse_proxy web-realestate:3000 {
+		import client_ip
+	}
 }
 
 {$REALESTATE_ALIAS_HOST} {
@@ -155,10 +189,13 @@
 (portal) {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
+	import body_small
 	encode zstd gzip
 	@seo path /robots.txt /sitemap*.xml /llms*.txt
 	rewrite @seo {args[0]}{path}
-	reverse_proxy web-realestate:3000
+	reverse_proxy web-realestate:3000 {
+		import client_ip
+	}
 }
 
 {$GESTORIA_HOST:gestoria.clarto.es} {
@@ -173,9 +210,12 @@
 {$ADVISORY_HOST:advisory.clarto.es} {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
+	import body_small
 	@seo path /robots.txt /sitemap*.xml /llms*.txt
 	redir @seo https://{$GESTORIA_HOST:gestoria.clarto.es}{uri} 301
-	reverse_proxy web-realestate:3000
+	reverse_proxy web-realestate:3000 {
+		import client_ip
+	}
 }
 
 # CLARTO Seguros (OWNER 2026-12-31): mismo contenedor, portal por Host. Cerrado a Google hasta SG_INDEXABLE=true
@@ -188,9 +228,12 @@
 {$INSURANCE_HOST:insurance.clarto.es} {
 	import tls-{$TLS_MODE:acme}
 	import security_headers
+	import body_small
 	@seo path /robots.txt /sitemap*.xml /llms*.txt
 	redir @seo https://{$SEGUROS_HOST:seguros.clarto.es}{uri} 301
-	reverse_proxy web-realestate:3000
+	reverse_proxy web-realestate:3000 {
+		import client_ip
+	}
 }
 
 # ---------------------------------------------------------------------------
@@ -217,7 +260,9 @@
 	}
 	@conector path /ghl/* /oauth/callback /health /api/v1/* /admin /admin/* /pagina /pagina/api
 	handle @conector {
-		reverse_proxy conector-ghl:8080
+		reverse_proxy conector-ghl:8080 {
+			import client_ip
+		}
 	}
 	handle {
 		respond "No encontrado" 404
